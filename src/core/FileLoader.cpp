@@ -117,8 +117,8 @@ CFileLoader::LoadLevel(const char *filename)
 			LoadSplash(GetRandomSplashScreen());
 #endif
 #ifndef GTA_PS2
-		}else if(strncmp(line, "CDIMAGE", 7) == 0){
-			CdStreamAddImage(line + 8);
+		}else if(strncmp(line, "CDIMAGE", 7) == 0 || strncmp(line, "IMG", 3) == 0){
+			CdStreamAddImage(line + (line[0] == 'I' ? 4 : 8));
 #endif
 		}
 	}
