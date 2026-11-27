@@ -427,10 +427,10 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 
 	if(!embeddedDirectory){
 		strncpy(dirname, imagename, sizeof(dirname)-1);
-		dirname[sizeof(dirname)-1] = '\\0';
+		dirname[sizeof(dirname)-1] = '\0';
 		dot = strrchr(dirname, '.');
 		if(dot == nil){
-			debug("IMG archive has no extension: %s\\n", imagename);
+			debug("IMG archive has no extension: %s\n", imagename);
 			return;
 		}
 		strcpy(dot + 1, "DIR");
