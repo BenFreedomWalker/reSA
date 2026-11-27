@@ -390,10 +390,10 @@ CStreaming::LoadCdDirectory(void)
 #endif
 
 	i = CdStreamGetNumImages();
-	while(i-- >= 1){
-		strcpy(dirname, CdStreamGetImageName(i));
-		strncpy(strrchr(dirname, '.') + 1, "DIR", 3);
-		LoadCdDirectory(dirname, i);
+	for(int image = 0; image < i; image++){
+		const char *imageName = CdStreamGetImageName(image);
+		if(imageName)
+			LoadCdDirectory(imageName, image);
 	}
 
 	ms_lastImageRead = 0;
@@ -401,20 +401,48 @@ CStreaming::LoadCdDirectory(void)
 }
 
 void
-CStreaming::LoadCdDirectory(const char *dirname, int n)
+CStreaming::LoadCdDirectory(const char *imagename, int n)
 {
 	int fd, lastID, imgSelector;
 	int modelId;
+	uint32 entryCount = 0;
+	bool embeddedDirectory = false;
 	CDirectory::DirectoryInfo direntry;
+	char dirname[132];
+	char header[8];
 	char *dot;
 
 	lastID = -1;
-	fd = CFileMgr::OpenFile(dirname, "rb");
-	assert(fd > 0);
+	fd = CFileMgr::OpenFile(imagename, "rb");
+	if(fd > 0){
+		if(CFileMgr::Read(fd, header, sizeof(header)) == sizeof(header) &&
+		   memcmp(header, "VER2", 4) == 0){
+			memcpy(&entryCount, header + 4, sizeof(entryCount));
+			embeddedDirectory = true;
+		}else{
+			CFileMgr::CloseFile(fd);
+			fd = 0;
+		}
+	}
+
+	if(!embeddedDirectory){
+		strncpy(dirname, imagename, sizeof(dirname)-1);
+		dirname[sizeof(dirname)-1] = '\\0';
+		dot = strrchr(dirname, '.');
+		if(dot == nil){
+			debug("IMG archive has no extension: %s\\n", imagename);
+			return;
+		}
+		strcpy(dot + 1, "DIR");
+		fd = CFileMgr::OpenFile(dirname, "rb");
+		if(fd <= 0)
+			return;
+	}
 
 	imgSelector = n<<24;
 	assert(sizeof(direntry) == 32);
-	while(CFileMgr::Read(fd, (char*)&direntry, sizeof(direntry))){
+	while((!embeddedDirectory || entryCount-- > 0) &&
+	      CFileMgr::Read(fd, (char*)&direntry, sizeof(direntry)) == sizeof(direntry)){
 		bool bAddToStreaming = false;
 
 		if(direntry.size > (uint32)ms_streamingBufferSize)
