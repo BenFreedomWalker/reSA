@@ -440,8 +440,10 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 
 	imgSelector = n<<24;
 	assert(sizeof(direntry) == 32);
-	while((!embeddedDirectory || entryCount-- > 0) &&
+	while((!embeddedDirectory || entryCount > 0) &&
 	      CFileMgr::Read(fd, (char*)&direntry, sizeof(direntry)) == sizeof(direntry)){
+		if(embeddedDirectory)
+			entryCount--;
 		bool bAddToStreaming = false;
 
 		if(direntry.size > (uint32)ms_streamingBufferSize)
