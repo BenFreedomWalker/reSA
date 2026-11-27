@@ -375,7 +375,6 @@ CStreaming::Update(void)
 void
 CStreaming::LoadCdDirectory(void)
 {
-	char dirname[132];
 	int i;
 
 #ifdef GTA_PC
