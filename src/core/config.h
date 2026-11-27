@@ -13,18 +13,18 @@ enum Config {
 	MAX_CDIMAGES = 8, // additional cdimages
 	MAX_CDCHANNELS = 5,
 
-	MODELINFOSIZE = 6500,	// 4900 on PS2
+	MODELINFOSIZE = 20000,	// San Andreas model IDs reach 18630
 	TXDSTORESIZE = 1385,
 	COLSTORESIZE = 31,
 	EXTRADIRSIZE = 256,
 	CUTSCENEDIRSIZE = 512,
 
-	SIMPLEMODELSIZE = 3885,
+	SIMPLEMODELSIZE = 15000,	// San Andreas IDE scan: 14052 objs records plus built-in models
 	TIMEMODELSIZE = 385,
-	CLUMPMODELSIZE = 5,
-	WEAPONMODELSIZE = 37,
-	PEDMODELSIZE = 130,
-	VEHICLEMODELSIZE = 110,
+	CLUMPMODELSIZE = 40,	// San Andreas IDE scan: 35 hier records
+	WEAPONMODELSIZE = 64,	// San Andreas IDE scan: 50 weap records
+	PEDMODELSIZE = 300,	// San Andreas IDE scan: 276 peds records
+	VEHICLEMODELSIZE = 240,	// San Andreas IDE scan: 212 cars records
 	TWODFXSIZE = 1210,
 
 	MAXVEHICLESLOADED = 50, // 70 on mobile
