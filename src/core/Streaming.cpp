@@ -491,7 +491,7 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 
 		if(bAddToStreaming){
 			if(ms_aInfoForModel[modelId].GetCdSize()){
-				debug("%s.%s appears more than once in %s\n", direntry.name, dot+1, dirname);
+				debug("%s.%s appears more than once in %s\n", direntry.name, dot+1, imagename);
 				lastID = -1;
 			}else{
 				direntry.offset |= imgSelector;
