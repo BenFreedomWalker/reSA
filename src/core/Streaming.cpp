@@ -570,11 +570,11 @@ bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
 	if(!IsValidStreamId(streamId)){
-		debug("Ignoring invalid streaming conversion %d\\n", streamId);
+		debug("Ignoring invalid streaming conversion %d\n", streamId);
 		return false;
 	}
 	if(streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) == nil){
-		debug("Ignoring conversion for unregistered model %d\\n", streamId);
+		debug("Ignoring conversion for unregistered model %d\n", streamId);
 		RemoveModel(streamId);
 		return false;
 	}
@@ -762,7 +762,7 @@ bool
 CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 {
 	if(!IsValidStreamId(streamId)){
-		debug("Ignoring invalid large-file completion %d\\n", streamId);
+		debug("Ignoring invalid large-file completion %d\n", streamId);
 		return false;
 	}
 	RwMemory mem;
@@ -786,7 +786,7 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 		return false;
 	}
 	if(streamId >= STREAM_OFFSET_COL){
-		debug("Ignoring unsupported large streaming object %d\\n", streamId);
+		debug("Ignoring unsupported large streaming object %d\n", streamId);
 		RemoveModel(streamId);
 		return false;
 	}
@@ -2369,7 +2369,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			if(id == -1)
 				continue;
 			if(!IsValidStreamId(id)){
-				debug("Discarding invalid channel stream ID %d\\n", id);
+				debug("Discarding invalid channel stream ID %d\n", id);
 				ms_channel[ch].streamIds[i] = -1;
 				continue;
 			}
