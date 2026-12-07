@@ -119,6 +119,12 @@ CModelInfo::ShutDown(void)
 CSimpleModelInfo*
 CModelInfo::AddSimpleModel(int id)
 {
+	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
+	    ms_simpleModelStore.allocPtr >= SIMPLEMODELSIZE) {
+		debug("Cannot register simple model %d (capacity %d)\\n", id, SIMPLEMODELSIZE);
+		return nil;
+	}
+
 	CSimpleModelInfo *modelinfo;
 	modelinfo = CModelInfo::ms_simpleModelStore.Alloc();
 	CModelInfo::ms_modelInfoPtrs[id] = modelinfo;
@@ -129,6 +135,12 @@ CModelInfo::AddSimpleModel(int id)
 CTimeModelInfo*
 CModelInfo::AddTimeModel(int id)
 {
+	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
+	    ms_timeModelStore.allocPtr >= TIMEMODELSIZE) {
+		debug("Cannot register time model %d (capacity %d)\\n", id, TIMEMODELSIZE);
+		return nil;
+	}
+
 	CTimeModelInfo *modelinfo;
 	modelinfo = CModelInfo::ms_timeModelStore.Alloc();
 	CModelInfo::ms_modelInfoPtrs[id] = modelinfo;
@@ -139,6 +151,12 @@ CModelInfo::AddTimeModel(int id)
 CWeaponModelInfo*
 CModelInfo::AddWeaponModel(int id)
 {
+	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
+	    ms_weaponModelStore.allocPtr >= WEAPONMODELSIZE) {
+		debug("Cannot register weapon model %d (capacity %d)\\n", id, WEAPONMODELSIZE);
+		return nil;
+	}
+
 	CWeaponModelInfo *modelinfo;
 	modelinfo = CModelInfo::ms_weaponModelStore.Alloc();
 	CModelInfo::ms_modelInfoPtrs[id] = modelinfo;
@@ -149,6 +167,12 @@ CModelInfo::AddWeaponModel(int id)
 CClumpModelInfo*
 CModelInfo::AddClumpModel(int id)
 {
+	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
+	    ms_clumpModelStore.allocPtr >= CLUMPMODELSIZE) {
+		debug("Cannot register clump model %d (capacity %d)\\n", id, CLUMPMODELSIZE);
+		return nil;
+	}
+
 	CClumpModelInfo *modelinfo;
 	modelinfo = CModelInfo::ms_clumpModelStore.Alloc();
 	CModelInfo::ms_modelInfoPtrs[id] = modelinfo;
@@ -159,6 +183,12 @@ CModelInfo::AddClumpModel(int id)
 CPedModelInfo*
 CModelInfo::AddPedModel(int id)
 {
+	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
+	    ms_pedModelStore.allocPtr >= PEDMODELSIZE) {
+		debug("Cannot register ped model %d (capacity %d)\\n", id, PEDMODELSIZE);
+		return nil;
+	}
+
 	CPedModelInfo *modelinfo;
 	modelinfo = CModelInfo::ms_pedModelStore.Alloc();
 	CModelInfo::ms_modelInfoPtrs[id] = modelinfo;
@@ -169,6 +199,12 @@ CModelInfo::AddPedModel(int id)
 CVehicleModelInfo*
 CModelInfo::AddVehicleModel(int id)
 {
+	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
+	    ms_vehicleModelStore.allocPtr >= VEHICLEMODELSIZE) {
+		debug("Cannot register vehicle model %d (capacity %d)\\n", id, VEHICLEMODELSIZE);
+		return nil;
+	}
+
 	CVehicleModelInfo *modelinfo;
 	modelinfo = CModelInfo::ms_vehicleModelStore.Alloc();
 	CModelInfo::ms_modelInfoPtrs[id] = modelinfo;
