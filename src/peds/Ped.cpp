@@ -4987,16 +4987,22 @@ CPed::CanBeDeletedEvenInVehicle(void)
 void
 CPed::AddWeaponModel(int id)
 {
-	if (id != -1) {
-		if (m_pWeaponModel)
+	if(id != -1){
+		CBaseModelInfo *modelInfo = id >= 0 && id < MODELINFOSIZE ? CModelInfo::GetModelInfo(id) : nil;
+		if(modelInfo == nil)
+			return;
+		if(m_pWeaponModel)
 			RemoveWeaponModel(-1);
 
-		m_pWeaponModel = (RpAtomic*)CModelInfo::GetModelInfo(id)->CreateInstance();
-		CModelInfo::GetModelInfo(id)->AddRef();
+		m_pWeaponModel = (RpAtomic*)modelInfo->CreateInstance();
+		modelInfo->AddRef();
 		m_wepModelID = id;
 
-		if (IsPlayer() && id == MI_MINIGUN)
-			((CPlayerPed*)this)->m_pMinigunTopAtomic = (RpAtomic*)CModelInfo::GetModelInfo(MI_MINIGUN2)->CreateInstance();
+		if(IsPlayer() && id == MI_MINIGUN){
+			CBaseModelInfo *topModelInfo = CModelInfo::GetModelInfo(MI_MINIGUN2);
+			if(topModelInfo)
+				((CPlayerPed*)this)->m_pMinigunTopAtomic = (RpAtomic*)topModelInfo->CreateInstance();
+		}
 	}
 }
 
@@ -6883,8 +6889,13 @@ CPed::SetFollowPathStatic(void)
 bool
 CPed::SetFollowPathDynamic(void)
 {
-	CVector colBoxMin = m_followPathWalkAroundEnt->GetColModel()->boundingBox.min + CVector(-0.35f, -0.35f, 0.f);
-	CVector colBoxMax = m_followPathWalkAroundEnt->GetColModel()->boundingBox.max + CVector(0.35f, 0.35f, 0.f);
+	if(m_followPathWalkAroundEnt == nil)
+		return false;
+	CColModel *walkAroundCol = m_followPathWalkAroundEnt->GetColModel();
+	if(walkAroundCol == nil)
+		return false;
+	CVector colBoxMin = walkAroundCol->boundingBox.min + CVector(-0.35f, -0.35f, 0.f);
+	CVector colBoxMax = walkAroundCol->boundingBox.max + CVector(0.35f, 0.35f, 0.f);
 
 	CVector colCornerOffsets[4]; // BL, BR, TR, TL
 	colCornerOffsets[0] = CVector(colBoxMin.x, colBoxMin.y, 0.f);
@@ -7215,7 +7226,8 @@ CPed::SetFollowPathDynamic(void)
 			else
 				destVariantToUse = 2;
 
-		} else if (foundEnt1->GetColModel()->boundingSphere.radius >= foundEnt2->GetColModel()->boundingSphere.radius) {
+		} else if(foundEnt1 && foundEnt2 && foundEnt1->GetColModel() && foundEnt2->GetColModel() &&
+		          foundEnt1->GetColModel()->boundingSphere.radius >= foundEnt2->GetColModel()->boundingSphere.radius) {
 			destVariantToUse = 2;
 		} else {
 			destVariantToUse = 1;
@@ -9519,7 +9531,10 @@ CPed::PossiblyFindBetterPosToSeekCar(CVector *pos, CVehicle *veh)
 	// If there is another car between target car and us.
 	if (CWorld::TestSphereAgainstWorld((foundPos + helperPos) / 2.0f, 0.25f, veh, false, true, false, false, false, false)) {
 
-		CColModel *vehCol = veh->GetModelInfo()->GetColModel();
+		CVehicleModelInfo *vehModelInfo = veh->GetModelInfo();
+		CColModel *vehCol = vehModelInfo ? vehModelInfo->GetColModel() : nil;
+		if(vehCol == nil)
+			return false;
 		CVector *colMin = &vehCol->boundingBox.min;
 		CVector *colMax = &vehCol->boundingBox.max;
 
