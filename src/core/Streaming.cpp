@@ -1115,6 +1115,11 @@ CStreaming::RequestSpecialModel(int32 modelId, const char *modelName, int32 flag
 		return;
 	}
 
+	if(ms_pExtraObjectsDir == nil || !ms_pExtraObjectsDir->FindItem(modelName, pos, size)){
+		debug("Cannot find special model %s in extra objects directory\n", modelName);
+		return;
+	}
+
 	if(mi->GetNumRefs() > 0){
 		n = CPools::GetPedPool()->GetSize()-1;
 		for(i = n; i >= 0 && mi->GetNumRefs() > 0; i--){
@@ -1149,8 +1154,6 @@ CStreaming::RequestSpecialModel(int32 modelId, const char *modelName, int32 flag
 	}else
 		RemoveModel(modelId);
 
-	bool found = ms_pExtraObjectsDir->FindItem(modelName, pos, size);
-	assert(found);
 	mi->ClearTexDictionary();
 	if(CTxdStore::FindTxdSlot(modelName) == -1)
 		mi->SetTexDictionary("generic");
