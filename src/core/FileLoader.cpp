@@ -75,6 +75,8 @@ CFileLoader::LoadLevel(const char *filename)
 			RwImageSetPath(line + 10);
 		}else if(strncmp(line, "TEXDICTION", 10) == 0){
 			PUSH_MEMID(MEMID_TEXTURES);
+			if(strlen(line+11) >= sizeof(txdname))
+				continue;
 			strcpy(txdname, line+11);
 			LoadingScreenLoadingFile(txdname);
 			RwTexDictionary *txd = LoadTexDictionary(txdname);
@@ -378,14 +380,12 @@ GetNameAndLOD(char *nodename, char *name, int *n)
 		if(s[0] == '_' && (s[1] == 'l' || s[1] == 'L') && isdigit(s[2]))
 			underscore = s;
 	}
-	if(underscore){
-		strncpy(name, nodename, underscore - nodename);
-		name[underscore - nodename] = '\0';
-		*n = atoi(underscore + 2);
-	}else{
-		strncpy(name, nodename, 24);
-		*n = 0;
-	}
+	size_t nameLength = underscore ? (size_t)(underscore - nodename) : strlen(nodename);
+	if(nameLength >= 24)
+		nameLength = 23;
+	memcpy(name, nodename, nameLength);
+	name[nameLength] = '\0';
+	*n = underscore ? atoi(underscore + 2) : 0;
 }
 
 RpAtomic*
