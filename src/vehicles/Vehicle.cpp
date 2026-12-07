@@ -373,7 +373,8 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 		}
 #endif
 		float fForwSpeed = DotProduct(GetMoveSpeed(), GetForward());
-		CVector vecTail = GetColModel()->boundingBox.min.y * GetForward();
+		CColModel *vehicleCol = GetColModel();
+		CVector vecTail = vehicleCol ? vehicleCol->boundingBox.min.y * GetForward() : CVector(0.0f, 0.0f, 0.0f);
 		float fPedalState = (CPad::GetPad(0)->GetAccelerate() - CPad::GetPad(0)->GetBrake()) / 255.0f;
 		float fThrustAccel;
 		if(fForwSpeed > 0.0f || fPedalState > 0.0f)
