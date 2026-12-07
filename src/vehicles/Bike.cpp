@@ -216,7 +216,10 @@ CBike::ProcessControl(void)
 	bool bStuckInSand = false;
 	float brake = 0.0f;
 	CColModel *colModel = GetColModel();
-	float wheelScale = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_wheelScale;
+	CVehicleModelInfo *modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(colModel == nil || modelInfo == nil)
+		return;
+	float wheelScale = modelInfo->m_wheelScale;
 	bWarnedPeds = false;
 	bLeanMatrixClean = false;
 	m_doingBurnout = 0;
@@ -1123,13 +1126,16 @@ CBike::ProcessControl(void)
 		// Car is on fire
 
 		CVector damagePos, fireDir;
+	CVehicleModelInfo *modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(modelInfo == nil)
+		return;
 
 		// move fire forward if in first person
 		if(this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson()){
 			damagePos = CVector(0.0f, 1.2f, -0.4f);
 			fireDir = CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.01125f, 0.09f));
 		}else{
-			damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_BACKSEAT];
+			damagePos = modelInfo->m_positions[CAR_POS_BACKSEAT];
 			damagePos.z -= 0.3f;
 			fireDir = CGeneral::GetRandomNumberInRange(0.02025f, 0.09f) * GetRight();
 			fireDir -= CGeneral::GetRandomNumberInRange(0.02025f, 0.18f) * GetForward();
@@ -1314,6 +1320,8 @@ CBike::PreRender(void)
 	CONTINUOUS_PARTICLE_EMITTER;
 	int i;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil)
+		return;
 
 	// Wheel particles
 
@@ -2278,7 +2286,10 @@ CBike::AddDamagedVehicleParticles(void)
 		return;
 
 	CVector direction = 0.5f*m_vecMoveSpeed;
-	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetFrontSeatPosn();
+	CVehicleModelInfo *modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(modelInfo == nil)
+		return;
+	CVector damagePos = modelInfo->GetFrontSeatPosn();
 
 	damagePos.z -= 0.4f;
 	damagePos = GetMatrix()*damagePos;
@@ -2493,7 +2504,11 @@ CBike::SetUpWheelColModel(CColModel *colModel)
 {
 	RwMatrix *mat = RwMatrixCreate();
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-	CColModel *vehColModel = mi->GetColModel();
+	CColModel *vehColModel = mi ? mi->GetColModel() : nil;
+	if(mi == nil || vehColModel == nil){
+		RwMatrixDestroy(mat);
+		return false;
+	}
 
 	colModel->boundingSphere = vehColModel->boundingSphere;
 	colModel->boundingBox = vehColModel->boundingBox;
@@ -2883,6 +2898,8 @@ CBike::SetupSuspensionLines(void)
 	float suspOffset = 0.0f;
 	RwFrame *node = nil;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil || mi->GetColModel() == nil)
+		return;
 	CColModel *colModel = mi->GetColModel();
 	RwMatrix *mat = RwMatrixCreate();
 
