@@ -497,8 +497,10 @@ CPed::Initialise(void)
 void
 CPed::SetModelIndex(uint32 mi)
 {
+	if(mi >= MODELINFOSIZE)
+		return;
 	CBaseModelInfo *baseModelInfo = CModelInfo::GetModelInfo(mi);
-	if(mi >= MODELINFOSIZE || baseModelInfo == nil || baseModelInfo->GetModelType() != MITYPE_PED)
+	if(baseModelInfo == nil || baseModelInfo->GetModelType() != MITYPE_PED)
 		return;
 	CEntity::SetModelIndex(mi);
 	RpAnimBlendClumpInit(GetClump());
@@ -6127,9 +6129,9 @@ CPed::Seek(void)
 						if(vehModel == nil || vehModel->GetColModel() == nil)
 							distanceToCountItDone = 2.5f;
 						else{
-						float yLength = vehModel->GetColModel()->boundingBox.max.y
-										- vehModel->GetColModel()->boundingBox.min.y;
-						distanceToCountItDone = yLength * 0.55f;
+							float yLength = vehModel->GetColModel()->boundingBox.max.y
+											- vehModel->GetColModel()->boundingBox.min.y;
+							distanceToCountItDone = yLength * 0.55f;
 						}
 					}
 				}
