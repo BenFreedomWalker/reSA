@@ -474,16 +474,31 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 			modelId = CTxdStore::FindTxdSlot(direntry.name);
 			if(modelId == -1)
 				modelId = CTxdStore::AddTxdSlot(direntry.name);
+			if(modelId < 0 || modelId >= TXDSTORESIZE){
+				debug("Invalid TXD slot %d for %s in %s\\n", modelId, direntry.name, imagename);
+				lastID = -1;
+				continue;
+			}
 			modelId += STREAM_OFFSET_TXD;
 			bAddToStreaming = true;
 		}else if(strncasecmp(dot+1, "COL", 3) == 0){
 			modelId = CColStore::FindColSlot(direntry.name);
 			if(modelId == -1)
 				modelId = CColStore::AddColSlot(direntry.name);
+			if(modelId < 0 || modelId >= COLSTORESIZE){
+				debug("Invalid COL slot %d for %s in %s\\n", modelId, direntry.name, imagename);
+				lastID = -1;
+				continue;
+			}
 			modelId += STREAM_OFFSET_COL;
 			bAddToStreaming = true;
 		}else if(strncasecmp(dot+1, "IFP", 3) == 0){
 			modelId = CAnimManager::RegisterAnimBlock(direntry.name);
+			if(modelId < 0 || modelId >= NUMANIMBLOCKS){
+				debug("Invalid animation slot %d for %s in %s\\n", modelId, direntry.name, imagename);
+				lastID = -1;
+				continue;
+			}
 			modelId += STREAM_OFFSET_ANIM;
 			bAddToStreaming = true;
 		}else{
