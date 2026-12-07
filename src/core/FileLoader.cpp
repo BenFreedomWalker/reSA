@@ -231,7 +231,7 @@ CFileLoader::LoadCollisionFileFirstTime(uint8 *buffer, uint32 size, uint8 colSlo
 		if(header->ident != 'LLOC')
 			return size-8 < CDSTREAM_SECTOR_SIZE;
 		if(modelsize < 24 || modelsize > size - 8){
-			debug("Invalid collision model size %u (remaining %u)\\n", modelsize, size);
+			debug("Invalid collision model size %u (remaining %u)\n", modelsize, size);
 			return false;
 		}
 		memcpy(modelname, buffer+8, 24);
@@ -269,7 +269,7 @@ CFileLoader::LoadCollisionFile(uint8 *buffer, uint32 size, uint8 colSlot)
 		if(header->ident != 'LLOC')
 			return size-8 < CDSTREAM_SECTOR_SIZE;
 		if(modelsize < 24 || modelsize > size - 8){
-			debug("Invalid collision model size %u (remaining %u)\\n", modelsize, size);
+			debug("Invalid collision model size %u (remaining %u)\n", modelsize, size);
 			return false;
 		}
 		memcpy(modelname, buffer+8, 24);
