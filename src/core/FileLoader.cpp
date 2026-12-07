@@ -396,13 +396,15 @@ CFileLoader::FindRelatedModelInfoCB(RpAtomic *atomic, void *data)
 	int n;
 	RpClump *clump = (RpClump*)data;
 
-	if(atomic == nil || clump == nil || gpRelatedModelInfo == nil)
+	if(atomic == nil || clump == nil)
 		return atomic;
 	nodename = GetFrameNodeName(RpAtomicGetFrame(atomic));
+	if(nodename == nil)
+		return atomic;
 	GetNameAndLOD(nodename, name, &n);
-	mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(name, nil);
-	if(mi){
-		assert(mi->IsSimple());
+	CBaseModelInfo *baseMi = CModelInfo::GetModelInfo(name, nil);
+	if(baseMi && baseMi->IsSimple()){
+		mi = (CSimpleModelInfo*)baseMi;
 		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
 		mi->SetAtomic(n, atomic);
 		RpClumpRemoveAtomic(clump, atomic);
@@ -459,11 +461,15 @@ CFileLoader::LoadClumpFile(const char *filename)
 		clump = RpClumpStreamRead(stream);
 		if(clump){
 			nodename = GetFrameNodeName(RpClumpGetFrame(clump));
+			if(nodename == nil){
+				RpClumpDestroy(clump);
+				continue;
+			}
 			GetNameAndLOD(nodename, name, &n);
-			mi = (CClumpModelInfo*)CModelInfo::GetModelInfo(name, nil);
-			if(mi){
+			CBaseModelInfo *baseMi = CModelInfo::GetModelInfo(name, nil);
+			if(baseMi && baseMi->IsClump()){
+				mi = (CClumpModelInfo*)baseMi;
 				InitClump(clump);
-				assert(mi->IsClump());
 				mi->SetClump(clump);
 			}else
 				RpClumpDestroy(clump);
@@ -563,7 +569,11 @@ CFileLoader::SetRelatedModelInfoCB(RpAtomic *atomic, void *data)
 	int n;
 	RpClump *clump = (RpClump*)data;
 
+	if(atomic == nil || clump == nil || gpRelatedModelInfo == nil)
+		return atomic;
 	nodename = GetFrameNodeName(RpAtomicGetFrame(atomic));
+	if(nodename == nil)
+		return atomic;
 	GetNameAndLOD(nodename, name, &n);
 	CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
 	gpRelatedModelInfo->SetAtomic(n, atomic);
