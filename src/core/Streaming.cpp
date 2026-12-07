@@ -1580,19 +1580,22 @@ CStreaming::IsTxdUsedByRequestedModels(int32 txdId)
 
 	for(si = ms_startRequestedList.m_next; si != &ms_endRequestedList; si = si->m_next){
 		streamId = si - ms_aInfoForModel;
-		if(streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) &&
-		   CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId)
+		CBaseModelInfo *modelInfo = IsValidStreamId(streamId) && streamId < STREAM_OFFSET_TXD ?
+			CModelInfo::GetModelInfo(streamId) : nil;
+		if(modelInfo && modelInfo->GetTxdSlot() == txdId)
 			return true;
 	}
 
 	for(i = 0; i < 4; i++){
 		streamId = ms_channel[0].streamIds[i];
-		if(streamId != -1 && streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) &&
-		   CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId)
+		CBaseModelInfo *modelInfo = IsValidStreamId(streamId) && streamId < STREAM_OFFSET_TXD ?
+			CModelInfo::GetModelInfo(streamId) : nil;
+		if(modelInfo && modelInfo->GetTxdSlot() == txdId)
 			return true;
 		streamId = ms_channel[1].streamIds[i];
-		if(streamId != -1 && streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) &&
-		   CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId)
+		modelInfo = IsValidStreamId(streamId) && streamId < STREAM_OFFSET_TXD ?
+			CModelInfo::GetModelInfo(streamId) : nil;
+		if(modelInfo && modelInfo->GetTxdSlot() == txdId)
 			return true;
 	}
 
@@ -1608,19 +1611,22 @@ CStreaming::AreAnimsUsedByRequestedModels(int32 animId)
 
 	for(si = ms_startRequestedList.m_next; si != &ms_endRequestedList; si = si->m_next){
 		streamId = si - ms_aInfoForModel;
-		if(streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) &&
-		   CModelInfo::GetModelInfo(streamId)->GetAnimFileIndex() == animId)
+		CBaseModelInfo *modelInfo = IsValidStreamId(streamId) && streamId < STREAM_OFFSET_TXD ?
+			CModelInfo::GetModelInfo(streamId) : nil;
+		if(modelInfo && modelInfo->GetAnimFileIndex() == animId)
 			return true;
 	}
 
 	for(i = 0; i < 4; i++){
 		streamId = ms_channel[0].streamIds[i];
-		if(streamId != -1 && streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) &&
-		   CModelInfo::GetModelInfo(streamId)->GetAnimFileIndex() == animId)
+		CBaseModelInfo *modelInfo = IsValidStreamId(streamId) && streamId < STREAM_OFFSET_TXD ?
+			CModelInfo::GetModelInfo(streamId) : nil;
+		if(modelInfo && modelInfo->GetAnimFileIndex() == animId)
 			return true;
 		streamId = ms_channel[1].streamIds[i];
-		if(streamId != -1 && streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) &&
-		   CModelInfo::GetModelInfo(streamId)->GetAnimFileIndex() == animId)
+		modelInfo = IsValidStreamId(streamId) && streamId < STREAM_OFFSET_TXD ?
+			CModelInfo::GetModelInfo(streamId) : nil;
+		if(modelInfo && modelInfo->GetAnimFileIndex() == animId)
 			return true;
 	}
 
@@ -2411,8 +2417,8 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 				RemoveModel(id);
 				if(!CanRemoveModel(id))
 					ReRequestModel(id);
-				else if(CTxdStore::GetNumRefs(CModelInfo::GetModelInfo(id)->GetTxdSlot()) == 0)
-					RemoveTxd(CModelInfo::GetModelInfo(id)->GetTxdSlot());
+				else if(modelInfo && CTxdStore::GetNumRefs(modelInfo->GetTxdSlot()) == 0)
+					RemoveTxd(modelInfo->GetTxdSlot());
 			}else{
 				MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
 				ConvertBufferToObject(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[i]*CDSTREAM_SECTOR_SIZE],
