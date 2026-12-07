@@ -130,6 +130,7 @@ CStreaming::Init2(void)
 
 	for(i = 0; i < NUMSTREAMINFO; i++){
 		ms_aInfoForModel[i].m_loadState = STREAMSTATE_NOTLOADED;
+		ms_aInfoForModel[i].m_flags = 0;
 		ms_aInfoForModel[i].m_next = nil;
 		ms_aInfoForModel[i].m_prev = nil;
 		ms_aInfoForModel[i].m_nextID = -1;
@@ -2165,12 +2166,15 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 
 		// request Txds or anims if necessary
 		if(streamId < STREAM_OFFSET_TXD){
-			int txdId = CModelInfo::GetModelInfo(streamId)->GetTxdSlot();
+			CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(streamId);
+			if(modelInfo == nil)
+				continue;
+			int txdId = modelInfo->GetTxdSlot();
 			if(TxdNotLoaded(txdId)){
 				ReRequestTxd(txdId);
 				continue;
 			}
-			int animId = CModelInfo::GetModelInfo(streamId)->GetAnimFileIndex();
+			int animId = modelInfo->GetAnimFileIndex();
 			if(AnimNotLoaded(animId)){
 				ReRequestAnim(animId);
 				continue;
@@ -2284,10 +2288,13 @@ CStreaming::RequestModelStream(int32 ch)
 
 		// Can't load certain combinations of files together
 		if(streamId < STREAM_OFFSET_TXD){
-			if (havePed && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED ||
-			    haveBigFile && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE ||
-			    TxdNotLoaded(CModelInfo::GetModelInfo(streamId)->GetTxdSlot()) ||
-			    AnimNotLoaded(CModelInfo::GetModelInfo(streamId)->GetAnimFileIndex()))
+			CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(streamId);
+			if(modelInfo == nil)
+				break;
+			if((havePed && modelInfo->GetModelType() == MITYPE_PED) ||
+			   (haveBigFile && modelInfo->GetModelType() == MITYPE_VEHICLE) ||
+			   TxdNotLoaded(modelInfo->GetTxdSlot()) ||
+			   AnimNotLoaded(modelInfo->GetAnimFileIndex()))
 				break;
 		}else{
 			if(haveBigFile && size > 200)
@@ -2305,9 +2312,10 @@ CStreaming::RequestModelStream(int32 ch)
 			break;
 		}
 		if(streamId < STREAM_OFFSET_TXD){
-			if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED)
+			CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(streamId);
+			if(modelInfo && modelInfo->GetModelType() == MITYPE_PED)
 				havePed = 1;
-			if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE)
+			if(modelInfo && modelInfo->GetModelType() == MITYPE_VEHICLE)
 				haveBigFile = 1;
 		}else{
 			if(size > 200)
@@ -2375,7 +2383,8 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			}
 
 			cdsize = ms_aInfoForModel[id].GetCdSize();
-			if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
+			CBaseModelInfo *modelInfo = id < STREAM_OFFSET_TXD ? CModelInfo::GetModelInfo(id) : nil;
+			if(modelInfo && modelInfo->GetModelType() == MITYPE_VEHICLE &&
 			   ms_numVehiclesLoaded >= desiredNumVehiclesLoaded &&
 			   !RemoveLoadedVehicle() &&
 			   (CanRemoveModel(id) || GetAvailableVehicleSlot() == -1)){
