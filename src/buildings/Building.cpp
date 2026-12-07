@@ -86,6 +86,8 @@ namespace ConstructionSiteLODFix
 void
 CBuilding::ReplaceWithNewModel(int32 id)
 {
+	if(id < 0 || id >= MODELINFOSIZE || CModelInfo::GetModelInfo(id) == nil)
+		return;
 #ifdef FIX_BUGS
         // SilentPatch: lazily resolve the construction-site model indices the
         // first time ReplaceWithNewModel is called. By then CModelInfo has
@@ -99,7 +101,8 @@ CBuilding::ReplaceWithNewModel(int32 id)
 
         DeleteRwObject();
 
-        if (CModelInfo::GetModelInfo(m_modelIndex)->GetNumRefs() == 0)
+        CBaseModelInfo *oldModelInfo = CModelInfo::GetModelInfo(m_modelIndex);
+        if (oldModelInfo && oldModelInfo->GetNumRefs() == 0)
                 CStreaming::RemoveModel(m_modelIndex);
         m_modelIndex = id;
 
