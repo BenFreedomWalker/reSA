@@ -2615,6 +2615,7 @@ CPed::ProcessControl(void)
 							}
 
 							CColModel *collidingCol = CModelInfo::GetColModel(collidingVeh->m_modelIndex);
+							if (collidingCol) {
 							CVector colMinVec = collidingCol->boundingBox.min;
 							CVector colMaxVec = collidingCol->boundingBox.max;
 
@@ -2681,6 +2682,7 @@ CPed::ProcessControl(void)
 
 								InflictDamage(collidingVeh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
 								Say(SOUND_PED_DAMAGE);
+							}
 							}
 						} else {
 							KillPedWithCar(collidingVeh, m_fDamageImpulse);
