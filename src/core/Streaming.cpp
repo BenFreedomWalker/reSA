@@ -2156,6 +2156,8 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 	for(si = ms_startRequestedList.m_next; si != &ms_endRequestedList; si = next){
 		next = si->m_next;
 		streamId = si - ms_aInfoForModel;
+		if(!CStreaming::IsValidStreamId(streamId))
+			continue;
 
 		// only priority requests if there are any
 		if(priority && ms_numPriorityRequests != 0 && !si->IsPriority())
@@ -2219,6 +2221,9 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 void
 CStreaming::RequestModelStream(int32 ch)
 {
+	if(ch < 0 || ch >= ARRAY_SIZE(ms_channel))
+		return;
+
 	int lastPosn, imgOffset, streamId;
 	int totalSize;
 	uint32 posn, size, unused;
@@ -2228,9 +2233,13 @@ CStreaming::RequestModelStream(int32 ch)
 	lastPosn = CdStreamGetLastPosn();
 	imgOffset = GetCdImageOffset(lastPosn);
 	streamId = GetNextFileOnCd(lastPosn - imgOffset, true);
+	if(streamId != -1 && !IsValidStreamId(streamId))
+		return;
 
 	// remove Txds and Anims that aren't requested anymore
 	while(streamId != -1){
+		if(!IsValidStreamId(streamId))
+			break;
 		if(ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_KEEP_IN_MEMORY)
 			break;
 		if(streamId >= STREAM_OFFSET_TXD && streamId < STREAM_OFFSET_COL){
@@ -2248,7 +2257,7 @@ CStreaming::RequestModelStream(int32 ch)
 		streamId = GetNextFileOnCd(posn + size, true);
 	}
 
-	if(streamId == -1)
+	if(streamId == -1 || !IsValidStreamId(streamId))
 		return;
 
 	ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size);
@@ -2329,6 +2338,9 @@ CStreaming::RequestModelStream(int32 ch)
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
 {
+	if(ch < 0 || ch >= ARRAY_SIZE(ms_channel))
+		return false;
+
 	int status;
 	int i, id, cdsize;
 
@@ -2345,8 +2357,10 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 
 	if(ms_channel[ch].state == CHANNELSTATE_STARTED){
 		ms_channel[ch].state = CHANNELSTATE_IDLE;
-		FinishLoadingLargeFile(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[0]*CDSTREAM_SECTOR_SIZE],
-			ms_channel[ch].streamIds[0]);
+		int32 streamId = ms_channel[ch].streamIds[0];
+		if(IsValidStreamId(streamId) && ms_channel[ch].offsets[0] >= 0)
+			FinishLoadingLargeFile(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[0]*CDSTREAM_SECTOR_SIZE],
+				streamId);
 		ms_channel[ch].streamIds[0] = -1;
 	}else{
 		ms_channel[ch].state = CHANNELSTATE_IDLE;
@@ -2354,6 +2368,11 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			id = ms_channel[ch].streamIds[i];
 			if(id == -1)
 				continue;
+			if(!IsValidStreamId(id)){
+				debug("Discarding invalid channel stream ID %d\\n", id);
+				ms_channel[ch].streamIds[i] = -1;
+				continue;
+			}
 
 			cdsize = ms_aInfoForModel[id].GetCdSize();
 			if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
@@ -2397,6 +2416,9 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 void
 CStreaming::RetryLoadFile(int32 ch)
 {
+	if(ch < 0 || ch >= ARRAY_SIZE(ms_channel))
+		return;
+
 	Const char *key;
 
 	CPad::StopPadsShaking();
