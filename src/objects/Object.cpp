@@ -112,8 +112,11 @@ CObject::~CObject(void)
 {
 	CRadar::ClearBlipForEntity(BLIP_OBJECT, CPools::GetObjectPool()->GetIndex(this));
 
-	if (m_nRefModelIndex != -1)
-		CModelInfo::GetModelInfo(m_nRefModelIndex)->RemoveRef();
+	if(m_nRefModelIndex != -1){
+		CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(m_nRefModelIndex);
+		if(modelInfo)
+			modelInfo->RemoveRef();
+	}
 
 	if (ObjectCreatedBy == TEMP_OBJECT && nNoTempObjects != 0)
 		nNoTempObjects--;
@@ -231,8 +234,8 @@ CObject::Render(void)
 
 	if (m_nRefModelIndex != -1 && ObjectCreatedBy == TEMP_OBJECT && bUseVehicleColours) {
 		CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nRefModelIndex);
-		assert(mi->GetModelType() == MITYPE_VEHICLE);
-		mi->SetVehicleColour(m_colour1, m_colour2);
+		if(mi && mi->GetModelType() == MITYPE_VEHICLE)
+			mi->SetVehicleColour(m_colour1, m_colour2);
 	}
 
 	float red = (0.8f * CTimeCycle::GetDirectionalRed() + CTimeCycle::GetAmbientRed_Obj()) * 165.75f;
@@ -746,15 +749,22 @@ CObject::ObjectDamage(float amount)
 void
 CObject::RefModelInfo(int32 modelId)
 {
+	if(modelId < 0 || modelId >= MODELINFOSIZE)
+		return;
+	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(modelId);
+	if(modelInfo == nil)
+		return;
 	m_nRefModelIndex = modelId;
-	CModelInfo::GetModelInfo(modelId)->AddRef();
+	modelInfo->AddRef();
 }
 
 void
 CObject::Init(void)
 {
 	m_type = ENTITY_TYPE_OBJECT;
-	CObjectData::SetObjectData(GetModelIndex(), *this);
+	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(GetModelIndex());
+	if(modelInfo)
+		CObjectData::SetObjectData(GetModelIndex(), *this);
 	m_nEndOfLifeTime = 0;
 	ObjectCreatedBy = GAME_OBJECT;
 	SetIsStatic(true);
@@ -783,7 +793,7 @@ CObject::Init(void)
 	if (GetModelIndex() == MI_BUOY)
 		bTouchingWater = true;
 
-	if (CModelInfo::GetModelInfo(GetModelIndex())->GetModelType() == MITYPE_WEAPON)
+	if(modelInfo && modelInfo->GetModelType() == MITYPE_WEAPON)
 		bIsWeapon = true;
 	bIsStreetLight = IsLightObject(GetModelIndex());
 
