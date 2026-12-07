@@ -3853,6 +3853,8 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
 	float distLimitForTimer = 8.0f;
 	CColModel *objCol = CModelInfo::GetColModel(obj->GetModelIndex());
+	if (objCol == nil)
+		return;
 	CVector objColMin = objCol->boundingBox.min;
 	CVector objColMax = objCol->boundingBox.max;
 	CVector objColCenter = (objColMin + objColMax) / 2.0f;
@@ -5483,7 +5485,7 @@ CPed::PreRender(void)
 			} else
 				doSplashUp = false;
 
-			if (doSplashUp && ourCol->numSpheres > 0) {
+			if (doSplashUp && ourCol && ourCol->numSpheres > 0) {
 				for(int i = 0; i < ourCol->numSpheres; i++) {
 					CColSphere *sphere = &ourCol->spheres[i];
 					CVector splashPos;
@@ -9686,6 +9688,8 @@ CPed::CanPedJumpThis(CEntity *unused, CVector *damageNormal)
 			return false;
 
 		CColModel *ourCol = GetColModel();
+		if (ourCol == nil || ourCol->numSpheres <= 0)
+			return false;
 		pos.z = ourCol->spheres->center.z - ourCol->spheres->radius * damageNormal->z + pos.z;
 		pos.z = pos.z + 0.05f;
 		float collPower = damageNormal->Magnitude2D();
