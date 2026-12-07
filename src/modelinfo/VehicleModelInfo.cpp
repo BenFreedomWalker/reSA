@@ -612,7 +612,16 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 				RwFrameDestroy(assoc.frame);
 			else{
 				RwV3d scale;
-				atomic = (RpAtomic*)CModelInfo::GetModelInfo(m_wheelId)->CreateInstance();
+				CBaseModelInfo *wheelModelInfo = CModelInfo::GetModelInfo(m_wheelId);
+				if(wheelModelInfo == nil){
+					RwFrameDestroy(assoc.frame);
+					continue;
+				}
+				atomic = (RpAtomic*)wheelModelInfo->CreateInstance();
+				if(atomic == nil){
+					RwFrameDestroy(assoc.frame);
+					continue;
+				}
 				RwFrameDestroy(RpAtomicGetFrame(atomic));
 				RpAtomicSetFrame(atomic, assoc.frame);
 				RpClumpAddAtomic(m_clump, atomic);
@@ -1140,6 +1149,8 @@ CVehicleModelInfo::SetEnvironmentMap(void)
 	RpClumpForAllAtomics(m_clump, SetEnvironmentMapCB, nil);
 	if(m_wheelId != -1){
 		wheelmi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(m_wheelId);
+		if(wheelmi == nil)
+			return;
 		for(i = 0; i < wheelmi->m_numAtomics; i++)
 			SetEnvironmentMapCB(wheelmi->m_atomics[i], nil);
 	}
@@ -1189,8 +1200,12 @@ CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int id)
 	case MI_HUNTER:
 		n = 1;
 		break;
-	default:
-		n = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(id))->m_numDoors;
+	default: {
+		CVehicleModelInfo *modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(id);
+		if(modelInfo == nil)
+			return 1;
+		n = modelInfo->m_numDoors;
+	}
 	}
 
 	if(n == 0)
