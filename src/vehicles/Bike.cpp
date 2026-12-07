@@ -1352,7 +1352,7 @@ CBike::PreRender(void)
 		}
 	}else if(m_aWheelSkidmarkBloody[BIKEWHEEL_REAR] || m_aWheelSkidmarkUnk[BIKEWHEEL_REAR]){
 		CVector groundPos = m_aWheelColPoints[BIKESUSP_R2].point;
-		groundPos += Sin(m_fLeanLRAngle) * 0.8f*GetColModel()->boundingBox.min.z * GetRight();
+		groundPos += Sin(m_fLeanLRAngle) * 0.8f*colModel->boundingBox.min.z * GetRight();
 
 		CSkidmarks::RegisterOne((uintptr)this, groundPos, GetForward().x, GetForward().y,
 			m_aWheelSkidmarkType[BIKEWHEEL_REAR], &m_aWheelSkidmarkBloody[BIKEWHEEL_REAR]);
