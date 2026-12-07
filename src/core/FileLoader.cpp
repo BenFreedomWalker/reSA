@@ -933,6 +933,29 @@ CFileLoader::LoadVehicleObject(const char *line)
 	if(id < 0 || id >= MODELINFOSIZE)
 		return;
 
+	// Reject unsupported vehicle metadata before reserving a model slot.
+	if(strcmp(type, "car") != 0 &&
+	   strcmp(type, "boat") != 0 &&
+	   strcmp(type, "train") != 0 &&
+	   strcmp(type, "heli") != 0 &&
+	   strcmp(type, "plane") != 0 &&
+	   strcmp(type, "bike") != 0)
+		return;
+
+	if(strcmp(vehclass, "normal") != 0 &&
+	   strcmp(vehclass, "poorfamily") != 0 &&
+	   strcmp(vehclass, "richfamily") != 0 &&
+	   strcmp(vehclass, "executive") != 0 &&
+	   strcmp(vehclass, "worker") != 0 &&
+	   strcmp(vehclass, "big") != 0 &&
+	   strcmp(vehclass, "taxi") != 0 &&
+	   strcmp(vehclass, "moped") != 0 &&
+	   strcmp(vehclass, "motorbike") != 0 &&
+	   strcmp(vehclass, "leisureboat") != 0 &&
+	   strcmp(vehclass, "workerboat") != 0 &&
+	   strcmp(vehclass, "ignore") != 0)
+		return;
+
 	mi = CModelInfo::AddVehicleModel(id);
 	if(mi == nil)
 		return;
@@ -963,8 +986,7 @@ CFileLoader::LoadVehicleObject(const char *line)
 		mi->m_bikeSteerAngle = misc;
 		mi->m_wheelScale = wheelScale;
 		mi->m_vehicleType = VEHICLE_TYPE_BIKE;
-	}else
-		assert(0);
+	}
 
 	mi->m_handlingId = mod_HandlingManager.GetHandlingId(handlingId);
 
