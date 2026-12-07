@@ -1942,15 +1942,22 @@ CStreaming::StreamZoneModels(const CVector &pos)
 			while(ms_bIsPedFromPedGroupLoaded[j]);
 			if(ms_numPedsLoaded == MAXZONEPEDSLOADED)
 				ms_bIsPedFromPedGroupLoaded[i] = false;
-			ms_bIsPedFromPedGroupLoaded[j] = true;
 			int newMI = CPopulation::ms_pPedGroups[ms_currentPedGrp].models[j];
+			CBaseModelInfo *newModelInfo = newMI != -1 ? CModelInfo::GetModelInfo(newMI) : nil;
+			if(newModelInfo == nil){
+				debug("Skipping invalid pedestrian model %d in group %d\n", newMI, ms_currentPedGrp);
+				return;
+			}
+			ms_bIsPedFromPedGroupLoaded[j] = true;
 			if(newMI != oldMI){
 				RequestModel(newMI, STREAMFLAGS_DEPENDENCY);
-				debug("Request Ped %s\n", CModelInfo::GetModelInfo(newMI)->GetModelName());
+				debug("Request Ped %s\n", newModelInfo->GetModelName());
 				if(ms_numPedsLoaded == MAXZONEPEDSLOADED){
 					SetModelIsDeletable(oldMI);
 					SetModelTxdIsDeletable(oldMI);
-					debug("Remove Ped %s\n", CModelInfo::GetModelInfo(oldMI)->GetModelName());
+					CBaseModelInfo *oldModelInfo = CModelInfo::GetModelInfo(oldMI);
+					if(oldModelInfo)
+						debug("Remove Ped %s\n", oldModelInfo->GetModelName());
 				}else
 					ms_numPedsLoaded++;
 				timeBeforeNextLoad = 300;
