@@ -532,8 +532,17 @@ static char*
 GetObjectName(int streamId)
 {
 	static char objname[32];
-	if(streamId < STREAM_OFFSET_TXD)
-		sprintf(objname, "%s.dff", CModelInfo::GetModelInfo(streamId)->GetModelName());
+	if(!CStreaming::IsValidStreamId(streamId)){
+		sprintf(objname, "invalid stream %d", streamId);
+		return objname;
+	}
+	if(streamId < STREAM_OFFSET_TXD){
+		CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(streamId);
+		if(modelInfo)
+			sprintf(objname, "%s.dff", modelInfo->GetModelName());
+		else
+			sprintf(objname, "unregistered model %d", streamId);
+	}
 	else if(streamId >= STREAM_OFFSET_TXD && streamId < STREAM_OFFSET_COL)
 		sprintf(objname, "%s.txd", CTxdStore::GetTxdName(streamId-STREAM_OFFSET_TXD));
 	else if(streamId >= STREAM_OFFSET_COL && streamId < STREAM_OFFSET_ANIM)
@@ -1048,7 +1057,11 @@ CStreaming::RequestSpecialModel(int32 modelId, const char *modelName, int32 flag
 	uint32 pos, size;
 	int i, n;
 
+	if(!IsValidStreamId(modelId) || modelId >= STREAM_OFFSET_TXD || modelName == nil)
+		return;
 	mi = CModelInfo::GetModelInfo(modelId);
+	if(mi == nil)
+		return;
 	if(strncasecmp("CSPlay", modelName, 6) == 0){
 		char *curname = CModelInfo::GetModelInfo(MI_PLAYER)->GetModelName();
 		for(int i = 0; CSnames[i][0]; i++){
