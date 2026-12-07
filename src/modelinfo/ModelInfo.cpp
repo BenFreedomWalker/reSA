@@ -121,7 +121,7 @@ CModelInfo::AddSimpleModel(int id)
 {
 	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
 	    ms_simpleModelStore.allocPtr >= SIMPLEMODELSIZE) {
-		debug("Cannot register simple model %d (capacity %d)\\n", id, SIMPLEMODELSIZE);
+		debug("Cannot register simple model %d (capacity %d)\n", id, SIMPLEMODELSIZE);
 		return nil;
 	}
 
@@ -137,7 +137,7 @@ CModelInfo::AddTimeModel(int id)
 {
 	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
 	    ms_timeModelStore.allocPtr >= TIMEMODELSIZE) {
-		debug("Cannot register time model %d (capacity %d)\\n", id, TIMEMODELSIZE);
+		debug("Cannot register time model %d (capacity %d)\n", id, TIMEMODELSIZE);
 		return nil;
 	}
 
@@ -153,7 +153,7 @@ CModelInfo::AddWeaponModel(int id)
 {
 	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
 	    ms_weaponModelStore.allocPtr >= WEAPONMODELSIZE) {
-		debug("Cannot register weapon model %d (capacity %d)\\n", id, WEAPONMODELSIZE);
+		debug("Cannot register weapon model %d (capacity %d)\n", id, WEAPONMODELSIZE);
 		return nil;
 	}
 
@@ -169,7 +169,7 @@ CModelInfo::AddClumpModel(int id)
 {
 	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
 	    ms_clumpModelStore.allocPtr >= CLUMPMODELSIZE) {
-		debug("Cannot register clump model %d (capacity %d)\\n", id, CLUMPMODELSIZE);
+		debug("Cannot register clump model %d (capacity %d)\n", id, CLUMPMODELSIZE);
 		return nil;
 	}
 
@@ -185,7 +185,7 @@ CModelInfo::AddPedModel(int id)
 {
 	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
 	    ms_pedModelStore.allocPtr >= PEDMODELSIZE) {
-		debug("Cannot register ped model %d (capacity %d)\\n", id, PEDMODELSIZE);
+		debug("Cannot register ped model %d (capacity %d)\n", id, PEDMODELSIZE);
 		return nil;
 	}
 
@@ -201,7 +201,7 @@ CModelInfo::AddVehicleModel(int id)
 {
 	if (id < 0 || id >= MODELINFOSIZE || ms_modelInfoPtrs[id] ||
 	    ms_vehicleModelStore.allocPtr >= VEHICLEMODELSIZE) {
-		debug("Cannot register vehicle model %d (capacity %d)\\n", id, VEHICLEMODELSIZE);
+		debug("Cannot register vehicle model %d (capacity %d)\n", id, VEHICLEMODELSIZE);
 		return nil;
 	}
 
