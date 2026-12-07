@@ -1592,7 +1592,10 @@ CAutomobile::ProcessControl(void)
 	// A similar calculation of damagePos is done elsewhere for smoke
 
 	uint8 engineStatus = Damage.GetEngineStatus();
-	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
+	CVehicleModelInfo *modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(modelInfo == nil)
+		return;
+	CVector damagePos = modelInfo->m_positions[CAR_POS_HEADLIGHTS];
 
 	switch(Damage.GetDoorStatus(DOOR_BONNET)){
 	case DOOR_STATUS_OK:
@@ -1820,6 +1823,8 @@ CAutomobile::PreRender(void)
 	CONTINUOUS_PARTICLE_EMITTER;
 	int i, j, n;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil)
+		return;
 
 	if(GetModelIndex() == MI_RHINO && m_aCarNodes[CAR_WINDSCREEN]){
 		// Rotate Rhino turret
@@ -3047,6 +3052,8 @@ void
 CAutomobile::Render(void)
 {
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil)
+		return;
 
 	mi->SetVehicleColour(m_currentColour1, m_currentColour2);
 
@@ -3484,6 +3491,8 @@ CAutomobile::HydraulicControl(void)
 	int i;
 	float wheelPositions[4];
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil || mi->GetColModel() == nil)
+		return;
 	CColModel *normalColModel = mi->GetColModel();
 	float wheelRadius = 0.5f*mi->m_wheelScale;
 	CPlayerInfo *playerInfo = &CWorld::Players[CWorld::PlayerInFocus];
@@ -4994,7 +5003,9 @@ bool
 CAutomobile::SetUpWheelColModel(CColModel *colModel)
 {
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-	CColModel *vehColModel = mi->GetColModel();
+	CColModel *vehColModel = mi ? mi->GetColModel() : nil;
+	if(mi == nil || vehColModel == nil)
+		return false;
 
 	if(GetVehicleAppearance() == VEHICLE_APPEARANCE_HELI ||
 	   GetVehicleAppearance() == VEHICLE_APPEARANCE_PLANE)
@@ -5065,6 +5076,8 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	CEntity *ent;
 	colpoint.point = CVector(0.0f, 0.0f, 0.0f);
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil)
+		return false;
 
 	CVector seatPos;
 	switch(component){
@@ -5180,6 +5193,8 @@ CAutomobile::SetupSuspensionLines(void)
 	int i;
 	CVector posn;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil || mi->GetColModel() == nil)
+		return;
 	CColModel *colModel = mi->GetColModel();
 
 	// Each suspension line starts at the uppermost wheel position
@@ -5972,6 +5987,8 @@ void
 CAutomobile::CloseAllDoors(void)
 {
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil)
+		return;
 	if(!IsDoorMissing(DOOR_FRONT_LEFT))
 		OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
 	if(mi->m_numDoors > 1){
