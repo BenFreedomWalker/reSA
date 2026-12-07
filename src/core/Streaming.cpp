@@ -1095,7 +1095,8 @@ CStreaming::RequestSpecialModel(int32 modelId, const char *modelName, int32 flag
 	uint32 pos, size;
 	int i, n;
 
-	if(!IsValidStreamId(modelId) || modelId >= STREAM_OFFSET_TXD || modelName == nil)
+	if(!IsValidStreamId(modelId) || modelId >= STREAM_OFFSET_TXD || modelName == nil ||
+	   strlen(modelName) >= MAX_MODEL_NAME)
 		return;
 	mi = CModelInfo::GetModelInfo(modelId);
 	if(mi == nil)
