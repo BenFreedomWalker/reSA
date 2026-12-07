@@ -4155,6 +4155,8 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 			if(Abs(this->GetPosition().x - car->GetPosition().x) < 10.0f &&
 			   Abs(this->GetPosition().y - car->GetPosition().y) < 10.0f){
 				mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
+				if(mi == nil)
+					continue;
 
 				for(i = 0; i < 4; i++){
 					if(car->m_aSuspensionSpringRatioPrev[i] < 1.0f || car->GetStatus() == STATUS_SIMPLE){
@@ -4519,7 +4521,11 @@ CAutomobile::AddDamagedVehicleParticles(void)
 		return;
 
 	CVector direction = fSpeedMult[5]*m_vecMoveSpeed;
-	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
+	CVehicleModelInfo *modelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	CColModel *colModel = GetColModel();
+	if(modelInfo == nil || colModel == nil)
+		return;
+	CVector damagePos = modelInfo->m_positions[CAR_POS_HEADLIGHTS];
 
 	switch(Damage.GetDoorStatus(DOOR_BONNET)){
 	case DOOR_STATUS_OK:
@@ -4539,11 +4545,11 @@ CAutomobile::AddDamagedVehicleParticles(void)
 	else if(GetModelIndex() == MI_CADDY)
 		damagePos = CVector(0.6f, -1.0f, -0.25f);
 	else if(IsRealHeli()){
-		damagePos.x = 0.4f*GetColModel()->boundingBox.max.x;
-		damagePos.y = 0.2f*GetColModel()->boundingBox.min.y;
-		damagePos.z = 0.3f*GetColModel()->boundingBox.max.z;
+		damagePos.x = 0.4f*colModel->boundingBox.max.x;
+		damagePos.y = 0.2f*colModel->boundingBox.min.y;
+		damagePos.z = 0.3f*colModel->boundingBox.max.z;
 	}else
-		damagePos.z += fDamagePosSpeedShift*(GetColModel()->boundingBox.max.z-damagePos.z) * DotProduct(GetForward(), m_vecMoveSpeed);
+		damagePos.z += fDamagePosSpeedShift*(colModel->boundingBox.max.z-damagePos.z) * DotProduct(GetForward(), m_vecMoveSpeed);
 	damagePos = GetMatrix()*damagePos;
 	damagePos.z += 0.15f;
 
@@ -5343,7 +5349,10 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 						for (int wheel = 0; wheel < 4; wheel++) {
 							if (!car->m_aWheelSkidmarkBloody[wheel] && car->m_aSuspensionSpringRatio[wheel] < 1.0f) {
 
-								CColModel* vehCol = car->GetModelInfo()->GetColModel();
+								CBaseModelInfo *carInfo = car->GetModelInfo();
+								CColModel *vehCol = carInfo ? carInfo->GetColModel() : nil;
+								if(vehCol == nil)
+									continue;
 								CVector approxWheelOffset;
 								switch (wheel) {
 								case 0:
@@ -5398,7 +5407,10 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 						for (int wheel = 0; wheel < 2; wheel++) {
 							if (!bike->m_aWheelSkidmarkBloody[wheel] && bike->m_aSuspensionSpringRatio[wheel] < 1.0f) {
 
-								CColModel* vehCol = bike->GetModelInfo()->GetColModel();
+								CBaseModelInfo *bikeInfo = bike->GetModelInfo();
+								CColModel *vehCol = bikeInfo ? bikeInfo->GetColModel() : nil;
+								if(vehCol == nil)
+									continue;
 								CVector approxWheelOffset;
 								switch (wheel) {
 								case 0:
