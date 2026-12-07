@@ -1312,7 +1312,7 @@ CFileLoader::LoadScene(const char *filename)
 		case PATH:
 			if(pathIndex == -1){
 				LoadPathHeader(line, pathType);
-				pathIndex = 0;
+				pathIndex = pathType == -1 ? -1 : 0;
 			}else{
 				if(pathType == 0)
 					LoadPedPathNode(line, -1, pathIndex);
@@ -1506,7 +1506,7 @@ CFileLoader::ReloadPaths(const char *filename)
 				case PATH:
 					if (pathIndex == -1) {
 						id = LoadPathHeader(line, pathType);
-						pathIndex = 0;
+						pathIndex = pathType == -1 ? -1 : 0;
 					} else {
 						if(pathType == 0)
 							LoadPedPathNode(line, id, pathIndex);
