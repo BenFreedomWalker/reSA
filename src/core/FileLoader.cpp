@@ -1313,14 +1313,17 @@ CFileLoader::LoadObjectInstance(const char *line)
 		CWorld::Add(entity);
 
 		CColModel *col = entity->GetColModel();
-		if(col->numSpheres || col->numBoxes || col->numTriangles){
-			if(col->level != 0)
-				CColStore::GetBoundingBox(col->level).ContainRect(entity->GetBoundRect());
+		if(col){
+			if(col->numSpheres || col->numBoxes || col->numTriangles){
+				if(col->level != 0)
+					CColStore::GetBoundingBox(col->level).ContainRect(entity->GetBoundRect());
+			}else
+				entity->bUsesCollision = false;
+
+			if(entity->GetPosition().z + col->boundingBox.min.z < 6.0f)
+				entity->bUnderwater = true;
 		}else
 			entity->bUsesCollision = false;
-
-		if(entity->GetPosition().z + col->boundingBox.min.z < 6.0f)
-			entity->bUnderwater = true;
 	}else{
 		entity = new CDummyObject;
 		entity->SetModelIndexNoCreate(id);
