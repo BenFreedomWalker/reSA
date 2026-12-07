@@ -949,7 +949,7 @@ CFileLoader::LoadPedObject(const char *line)
 	int id;
 	char model[24], txd[24];
 	char pedType[24], pedStats[24], animGroup[24], animFile[16];
-	int carsCanDrive;
+	uint32 carsCanDrive;
 	CPedModelInfo *mi;
 	int animGroupId;
 	int radio1, radio2;
@@ -958,6 +958,12 @@ CFileLoader::LoadPedObject(const char *line)
 	          &id, model, txd,
 	          pedType, pedStats, animGroup, &carsCanDrive,
 		  animFile, &radio1, &radio2) != 10)
+		return;
+
+	for(animGroupId = 0; animGroupId < NUM_ANIM_ASSOC_GROUPS; animGroupId++)
+		if(strcmp(animGroup, CAnimManager::GetAnimGroupName((AssocGroupId)animGroupId)) == 0)
+			break;
+	if(animGroupId >= NUM_ANIM_ASSOC_GROUPS)
 		return;
 
 	mi = CModelInfo::AddPedModel(id);
@@ -969,10 +975,6 @@ CFileLoader::LoadPedObject(const char *line)
 	mi->SetColModel(&CTempColModels::ms_colModelPed1);
 	mi->m_pedType = CPedType::FindPedType(pedType);
 	mi->m_pedStatType = CPedStats::GetPedStatType(pedStats);
-	for(animGroupId = 0; animGroupId < NUM_ANIM_ASSOC_GROUPS; animGroupId++)
-		if(strcmp(animGroup, CAnimManager::GetAnimGroupName((AssocGroupId)animGroupId)) == 0)
-			break;
-	assert(animGroupId < NUM_ANIM_ASSOC_GROUPS);
 	mi->m_animGroup = animGroupId;
 	mi->m_carsCanDrive = carsCanDrive;
 	mi->radio1 = radio1;
