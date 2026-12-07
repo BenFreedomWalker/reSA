@@ -587,13 +587,19 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 
 					if (modelToAdd == -1)
 						return;
-					pedTypeToAdd = ((CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd))->m_pedType;
+					CPedModelInfo *modelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd);
+					if(modelInfo == nil)
+						return;
+					pedTypeToAdd = modelInfo->m_pedType;
 
 				} else {
 					ChooseCivilianCoupleOccupations(zoneInfo.pedGroup, man, woman);
 					if (man == -1 || woman == -1)
 						return;
-					pedTypeToAdd = ((CPedModelInfo*)CModelInfo::GetModelInfo(woman))->m_pedType;
+					CPedModelInfo *womanInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(woman);
+					if(womanInfo == nil)
+						return;
+					pedTypeToAdd = womanInfo->m_pedType;
 				}
 			} else {
 				pedTypeToAdd = PEDTYPE_GANG1 + i;
@@ -604,7 +610,10 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 
 					if (modelToAdd == -1)
 						return;
-					pedTypeToAdd = ((CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd))->m_pedType;
+					CPedModelInfo *modelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd);
+					if(modelInfo == nil)
+						return;
+					pedTypeToAdd = modelInfo->m_pedType;
 
 				}
 			}
@@ -714,7 +723,10 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			}
 
 			// Place skaters if only they're on tarmac.
-			if (((CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd))->m_pedStatType == PEDSTAT_SKATER) {
+			CPedModelInfo *spawnModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd);
+			if(spawnModelInfo == nil)
+				return;
+			if(spawnModelInfo->m_pedStatType == PEDSTAT_SKATER) {
 				CEntity* foundEnt = nil;
 				CColPoint foundCol;
 				CWorld::ProcessVerticalLine(generatedCoors + CVector(0.f, 0.f, 2.f), generatedCoors.z - 2.0f, foundCol, foundEnt, true, false, false, false, false, false, nil);
@@ -865,15 +877,21 @@ CPopulation::AddPedInCar(CVehicle* car, bool isDriver)
 				pedType = gangOfPed + PEDTYPE_GANG1;
 				preferredModel = ChooseGangOccupation(gangOfPed);
 			} else if (gangOfPed == NUM_GANGS) {
-			    CVehicleModelInfo *carModel = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex()));
+			    CVehicleModelInfo *carModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex());
+				if(carModel == nil)
+					return nil;
 				preferredModel = ChooseCivilianOccupation(zoneInfo.pedGroup);
 				int i = 15;
 				for(; i >= 0; i--) {
-					CPedModelInfo* pedModel = (CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel);
+					CPedModelInfo *pedModel = (CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel);
+					if(pedModel == nil){
+						preferredModel = ChooseNextCivilianOccupation(zoneInfo.pedGroup);
+						continue;
+					}
 
-					if (pedModel->GetRwObject()) {
+					if(pedModel->GetRwObject()) {
 						if (!car->IsPassenger(preferredModel) && !car->IsDriver(preferredModel)) {
-							if (((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_carsCanDrive & (1 << carModel->m_vehicleClass))
+							if(pedModel->m_carsCanDrive & (1 << carModel->m_vehicleClass))
 								break;
 						}
 					}
@@ -883,13 +901,26 @@ CPopulation::AddPedInCar(CVehicle* car, bool isDriver)
 				if (i == -1)
 					preferredModel = defaultModel;
 
-				pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_pedType;
+				CPedModelInfo *preferredInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel);
+				if(preferredInfo == nil)
+					return nil;
+				pedType = preferredInfo->m_pedType;
 			}
 			break;
 	}
-	if (!imSureThatModelIsLoaded && !((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->GetRwObject()) {
+	CPedModelInfo *preferredInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel);
+	if(preferredInfo == nil){
 		preferredModel = defaultModel;
-		pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(defaultModel))->m_pedType;
+		preferredInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel);
+	}
+	if(preferredInfo == nil)
+		return nil;
+	if(!imSureThatModelIsLoaded && !preferredInfo->GetRwObject()){
+		preferredModel = defaultModel;
+		preferredInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(defaultModel);
+		if(preferredInfo == nil)
+			return nil;
+		pedType = preferredInfo->m_pedType;
 	}
 
 	CPed *newPed = CPopulation::AddPed((ePedType)pedType, preferredModel, car->GetPosition(), miamiViceIndex);
@@ -936,7 +967,7 @@ CPopulation::ConvertToRealObject(CDummyObject *dummy)
 	CWorld::Add(obj);
 
 	CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(obj->GetModelIndex());
-	if (IsGlass(obj->GetModelIndex()) && !mi->m_isArtistGlass) {
+	if(mi && IsGlass(obj->GetModelIndex()) && !mi->m_isArtistGlass) {
 		obj->bIsVisible = false;
 	} else if (obj->GetModelIndex() == MI_BUOY) {
 		obj->SetIsStatic(false);
@@ -956,7 +987,7 @@ CPopulation::ConvertToDummyObject(CObject *obj)
 	dummy->UpdateRwFrame();
 
 	CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(obj->GetModelIndex());
-	if (IsGlass(obj->GetModelIndex()) && !mi->m_isArtistGlass)
+	if(mi && IsGlass(obj->GetModelIndex()) && !mi->m_isArtistGlass)
 		dummy->bIsVisible = false;
 
 	CWorld::Remove(obj);
