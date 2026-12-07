@@ -987,7 +987,11 @@ CFileLoader::LoadPathHeader(const char *line, int &type)
 	int id;
 	char modelname[32];
 
-	sscanf(line, "%d %d %s", &type, &id, modelname);
+	if(sscanf(line, "%d %d %31s", &type, &id, modelname) != 3 ||
+	   type < 0 || type > 2){
+		type = -1;
+		return -1;
+	}
 	return id;
 }
 
@@ -1254,12 +1258,12 @@ CFileLoader::LoadObjectInstance(const char *line)
 	CEntity *entity;
 	float area;
 
-	if(sscanf(line, "%d %s %f %f %f %f %f %f %f %f %f %f %f",
+	if(sscanf(line, "%d %23s %f %f %f %f %f %f %f %f %f %f %f",
 	          &id, name, &area,
 	          &trans.x, &trans.y, &trans.z,
 	          &scale.x, &scale.y, &scale.z,
 	          &axis.x, &axis.y, &axis.z, &angle) != 13){
-		if(sscanf(line, "%d %s %f %f %f %f %f %f %f %f %f %f",
+		if(sscanf(line, "%d %23s %f %f %f %f %f %f %f %f %f %f",
 		          &id, name,
 		          &trans.x, &trans.y, &trans.z,
 		          &scale.x, &scale.y, &scale.z,
@@ -1271,7 +1275,8 @@ CFileLoader::LoadObjectInstance(const char *line)
 	mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(id);
 	if(mi == nil)
 		return;
-	assert(mi->IsSimple());
+	if(!mi->IsSimple())
+		return;
 
 	if(!CStreaming::IsObjectInCdImage(id))
 		debug("Not in cdimage %s\n", mi->GetModelName());
@@ -1332,7 +1337,7 @@ CFileLoader::LoadZone(const char *line)
 	float minx, miny, minz;
 	float maxx, maxy, maxz;
 
-	if(sscanf(line, "%s %d %f %f %f %f %f %f %d", name, &type, &minx, &miny, &minz, &maxx, &maxy, &maxz, &level) == 9)
+	if(sscanf(line, "%23s %d %f %f %f %f %f %f %d", name, &type, &minx, &miny, &minz, &maxx, &maxy, &maxz, &level) == 9)
 		CTheZones::CreateZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
 }
 
@@ -1345,11 +1350,12 @@ CFileLoader::LoadCullZone(const char *line)
 	int flags;
 	int wantedLevelDrop = 0;
 
-	sscanf(line, "%f %f %f %f %f %f %f %f %f %d %d",
+	if(sscanf(line, "%f %f %f %f %f %f %f %f %f %d %d",
 		&pos.x, &pos.y, &pos.z,
 		&minx, &miny, &minz,
 		&maxx, &maxy, &maxz,
-		&flags, &wantedLevelDrop);
+		&flags, &wantedLevelDrop) != 11)
+		return;
 	CCullZones::AddCullZone(pos, minx, maxx, miny, maxy, minz, maxz, flags, wantedLevelDrop);
 }
 
@@ -1360,7 +1366,8 @@ CFileLoader::LoadPickup(const char *line)
 	int id;
 	float x, y, z;
 
-	sscanf(line, "%d %f %f %f", &id, &x, &y, &z);
+	if(sscanf(line, "%d %f %f %f", &id, &x, &y, &z) != 4)
+		return;
 }
 
 void
@@ -1370,10 +1377,11 @@ CFileLoader::LoadOcclusionVolume(const char *line)
 	float width, length, height;
 	float angle;
 
-	sscanf(line, "%f %f %f %f %f %f %f",
+	if(sscanf(line, "%f %f %f %f %f %f %f",
 		&x, &y, &z,
 		&width, &length, &height,
-		&angle);
+		&angle) != 7)
+		return;
 	COcclusion::AddOne(x, y, z + height/2.0f, width, length, height, angle);
 }
 
