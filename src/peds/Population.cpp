@@ -1425,9 +1425,9 @@ CPopulation::ChooseCivilianCoupleOccupations(int32 group, int32& man, int32& wom
 			break;
 
 		int32 model = ms_pPedGroups[group].models[CGeneral::GetRandomNumberInRange(0, NUMMODELSPERPEDGROUP)];
-		if (man == -1 && IsMale(model) && ((CPedModelInfo*)CModelInfo::GetModelInfo(model))->m_pedType == PEDTYPE_CIVMALE) {
+		CPedModelInfo *modelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(model);
+		if(man == -1 && modelInfo && IsMale(model) && modelInfo->m_pedType == PEDTYPE_CIVMALE)
 			man = model;
-		}
 	}
 
 	if (man != -1) {
@@ -1435,8 +1435,8 @@ CPopulation::ChooseCivilianCoupleOccupations(int32 group, int32& man, int32& wom
 		for (int i = 0; i < NUMMODELSPERPEDGROUP; i++) {
 			model = ms_pPedGroups[group].models[i];
 			if (IsFemale(model)) {
-				CPedModelInfo* womanModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(model);
-				if (womanModelInfo->m_pedType == PEDTYPE_CIVFEMALE) {
+				CPedModelInfo *womanModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(model);
+				if(womanModelInfo && womanModelInfo->m_pedType == PEDTYPE_CIVFEMALE) {
 					CPedModelInfo* manModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(man);
 
 					// If both are skater or not, finalize the decision
@@ -1478,7 +1478,8 @@ CPopulation::PlaceGangMembersInFormation(ePedType pedType, int pedAmount, CVecto
 			if (leaderFoundGround) {
 				float finalZ = coors.z > leaderGroundZ ? coors.z : leaderGroundZ;
 				int leaderModel = ChooseGangOccupation(pedType - PEDTYPE_GANG1);
-				if (((CPedModelInfo*)CModelInfo::GetModelInfo(leaderModel))->GetRwObject()) {
+				CPedModelInfo *leaderInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(leaderModel);
+				if(leaderInfo && leaderInfo->GetRwObject()) {
 					CPed *leader = AddPed(pedType, leaderModel, CVector(coors.x, coors.y, finalZ));
 					if (leader) {
 						leader->SetObjective(OBJECTIVE_NONE);
@@ -1491,7 +1492,8 @@ CPopulation::PlaceGangMembersInFormation(ePedType pedType, int pedAmount, CVecto
 						createdPeds[0] = leader;
 						for (int i = 1; i < pedAmount; ++i) {
 							int memberModel = ChooseGangOccupation(pedType - PEDTYPE_GANG1);
-							if (!((CPedModelInfo*)CModelInfo::GetModelInfo(memberModel))->GetRwObject())
+							CPedModelInfo *memberInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(memberModel);
+							if(memberInfo == nil || !memberInfo->GetRwObject())
 								continue;
 
 							CPed* memberPed = AddPed(pedType, memberModel, CVector(coors.x, coors.y, finalZ));
@@ -1575,9 +1577,11 @@ CPopulation::PlaceGangMembersInCircle(ePedType pedType, int pedAmount, CVector c
 						leaderPos = finalPos;
 
 					int gangModel = ChooseGangOccupation(pedType - PEDTYPE_GANG1);
-					if (((CPedModelInfo*)CModelInfo::GetModelInfo(gangModel))->GetRwObject()) {
+					CPedModelInfo *gangInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(gangModel);
+					CColModel *gangCol = CModelInfo::GetColModel(gangModel);
+					if(gangInfo && gangInfo->GetRwObject() && gangCol){
 						CEntity* obstacles[6] = { nil, nil, nil, nil, nil, nil };
-						CPedPlacement::IsPositionClearForPed(finalPos, CModelInfo::GetColModel(gangModel)->boundingSphere.radius, ARRAY_SIZE(obstacles), obstacles);
+						CPedPlacement::IsPositionClearForPed(finalPos, gangCol->boundingSphere.radius, ARRAY_SIZE(obstacles), obstacles);
 						bool foundObstacle = false;
 						for (int m = 0; m < ARRAY_SIZE(obstacles); m++) {
 							CEntity* obstacle = obstacles[m];
@@ -1661,13 +1665,16 @@ CPopulation::PlaceCouple(ePedType manType, int32 manModel, ePedType womanType, i
 		return;
 
 	if (!TheCamera.IsSphereVisible(coors, 1.5f) || MIN_CREATION_DIST * PedCreationDistMultiplier() <= (coors - FindPlayerPed()->GetPosition()).Magnitude2D()) {
-		if (CPedPlacement::IsPositionClearForPed(coors, CModelInfo::GetColModel(manModel)->boundingSphere.radius, -1, nil)) {
+		CColModel *manCol = CModelInfo::GetColModel(manModel);
+		CPedModelInfo *manInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(manModel);
+		CPedModelInfo *womanInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(womanModel);
+		if(manCol && manInfo && womanInfo && CPedPlacement::IsPositionClearForPed(coors, manCol->boundingSphere.radius, -1, nil)) {
 			bool manFoundGround;
 			float manGroundZ = CWorld::FindGroundZFor3DCoord(coors.x, coors.y, coors.z, &manFoundGround) + 1.0f;
 			if (manFoundGround) {
 				CVector correctedManPos = coors;
 				correctedManPos.z = Max(coors.z, manGroundZ);
-				if (((CPedModelInfo*)CModelInfo::GetModelInfo(manModel))->GetRwObject()) {
+				if(manInfo->GetRwObject()) {
 					CPed *man = AddPed(PEDTYPE_CIVMALE, manModel, correctedManPos);
 					if (man) {
 						man->SetObjective(OBJECTIVE_NONE);
@@ -1675,7 +1682,7 @@ CPopulation::PlaceCouple(ePedType manType, int32 manModel, ePedType womanType, i
 						man->bIsLeader = true;
 						CVisibilityPlugins::SetClumpAlpha(man->GetClump(), 0);
 
-						if (((CPedModelInfo*)CModelInfo::GetModelInfo(womanModel))->GetRwObject()) {
+						if(womanInfo->GetRwObject()) {
 							CPed* woman = AddPed(PEDTYPE_CIVFEMALE, womanModel, correctedManPos); // will set the correct position later
 							if (woman) {
 								woman->SetObjective(OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, man);
@@ -1695,7 +1702,10 @@ CPopulation::PlaceCouple(ePedType manType, int32 manModel, ePedType womanType, i
 									CEntity* obstacles[3];
 									memcpy(obstacles, gCoupleObstacles, sizeof(gCoupleObstacles));
 
-									CPedPlacement::IsPositionClearForPed(womanPos, CModelInfo::GetColModel(womanModel)->boundingSphere.radius, ARRAY_SIZE(obstacles), obstacles);
+									CColModel *womanCol = CModelInfo::GetColModel(womanModel);
+									if(womanCol == nil)
+										return;
+									CPedPlacement::IsPositionClearForPed(womanPos, womanCol->boundingSphere.radius, ARRAY_SIZE(obstacles), obstacles);
 									for (int i = 0; i < ARRAY_SIZE(obstacles); i++) {
 										CEntity *obstacle = obstacles[i];
 										if (obstacle) {
@@ -1768,10 +1778,11 @@ CPopulation::PlaceMallPedsAsStationaryGroup(CVector const& coors, int32 group)
 
 					int pedModel = ChooseCivilianOccupation(group);
 					CPedModelInfo *pedModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(pedModel);
+					CColModel *pedCol = CModelInfo::GetColModel(pedModel);
 
-					if (pedModelInfo->GetRwObject()) {
+					if(pedModelInfo && pedModelInfo->GetRwObject() && pedCol){
 						CEntity* obstacles[6] = { nil, nil, nil, nil, nil, nil };
-						CPedPlacement::IsPositionClearForPed(finalPos, CModelInfo::GetColModel(pedModel)->boundingSphere.radius, ARRAY_SIZE(obstacles), obstacles);
+						CPedPlacement::IsPositionClearForPed(finalPos, pedCol->boundingSphere.radius, ARRAY_SIZE(obstacles), obstacles);
 						bool foundObstacle = false;
 						for (int m = 0; m < ARRAY_SIZE(obstacles); m++) {
 							CEntity* obstacle = obstacles[m];
