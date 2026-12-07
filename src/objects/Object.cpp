@@ -250,7 +250,7 @@ CObject::Render(void)
 
 	RwRGBA color = { (uint8)red, (uint8)green, (uint8)blue, (uint8)alpha };
 
-	if (this->GetModelIndex() == MI_YT_MAIN_BODY) {
+	if (this->GetModelIndex() == MI_YT_MAIN_BODY && GetColModel()) {
 		CONTINUOUS_PARTICLE_EMITTER;
 		float moveSpeedMagnitude = this->GetMoveSpeed().Magnitude();
 		if (moveSpeedMagnitude > 0.0f) {
@@ -299,7 +299,7 @@ CObject::Render(void)
 		}
 	}
 
-	if (this->GetModelIndex() == MI_YT_MAIN_BODY2) {
+	if (this->GetModelIndex() == MI_YT_MAIN_BODY2 && GetColModel()) {
 		float moveSpeedMagnitude = this->GetMoveSpeed().Magnitude();
 		if (moveSpeedMagnitude > 0.0f) {
 			float scaleMax = GetColModel()->boundingBox.max.y * 0.85f;
@@ -397,6 +397,8 @@ CObject::ObjectDamage(float amount)
 				return;
 			case DAMAGE_EFFECT_SMASH_AND_DAMAGE_TRAFFICLIGHTS:
 			{
+				if (GetColModel() == nil)
+					return;
 				static RwRGBA debrisColor = { 0xc8,0xc8,0xc8,0xff };
 				if (bRenderDamaged) {
 					break;
@@ -656,6 +658,8 @@ CObject::ObjectDamage(float amount)
 			}
 			case DAMAGE_EFFECT_SMASH_VEGPALM:
 			{
+				if (GetColModel() == nil)
+					return;
 				static RwRGBA primaryColor1 = { 0x39, 0x4D, 0x29, 0xff };
 				static RwRGBA primaryColor2 = { 0x94, 0x7D, 0x73, 0xff };
 				bIsVisible = false;
