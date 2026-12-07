@@ -1078,9 +1078,9 @@ CFileLoader::Load2dEffect(const char *line)
 		if(coronaLength >= sizeof(corona) || shadowLength >= sizeof(shadow))
 			return;
 		memcpy(corona, firstQuote + 1, coronaLength);
-		corona[coronaLength] = '\\0';
+		corona[coronaLength] = '\0';
 		memcpy(shadow, secondQuote + 1, shadowLength);
-		shadow[shadowLength] = '\\0';
+		shadow[shadowLength] = '\0';
 
 		tail = secondEnd + 1;
 		if(sscanf(tail, "%f %f %f %f %d %d %d %d %d",
@@ -1113,7 +1113,7 @@ CFileLoader::Load2dEffect(const char *line)
 	}
 
 	if(effectStore.allocPtr >= TWODFXSIZE){
-		debug("Cannot add 2d effect for model %d: effect store is full\\n", id);
+		debug("Cannot add 2d effect for model %d: effect store is full\n", id);
 		return;
 	}
 
