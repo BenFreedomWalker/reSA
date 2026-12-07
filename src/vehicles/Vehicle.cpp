@@ -711,9 +711,10 @@ CVehicle::BladeColSectorList(CPtrList &list, CColModel &rotorColModel, CMatrix &
 
 		int numCollisions;
 		CColModel *entityCol;
-		if(entity->IsPed())
-			entityCol = ((CPedModelInfo*)CModelInfo::GetModelInfo(entity->GetModelIndex()))->AnimatePedColModelSkinned(entity->GetClump());
-		else
+		if(entity->IsPed()){
+			CPedModelInfo *pedModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(entity->GetModelIndex());
+			entityCol = pedModelInfo ? pedModelInfo->AnimatePedColModelSkinned(entity->GetClump()) : nil;
+		}else
 			entityCol = entity->GetColModel();
 		if(entityCol)
 			numCollisions = CCollision::ProcessColModels(matrix, rotorColModel, entity->GetMatrix(), *entityCol,
@@ -1632,7 +1633,8 @@ CVehicle::IsVehicleNormal(void)
 {
 	if (!pDriver || m_nNumPassengers != 0 || GetStatus() == STATUS_WRECKED)
 		return false;
-	return GetModelInfo()->m_vehicleClass != -1;
+	CVehicleModelInfo *modelInfo = GetModelInfo();
+	return modelInfo && modelInfo->m_vehicleClass != -1;
 }
 
 bool
