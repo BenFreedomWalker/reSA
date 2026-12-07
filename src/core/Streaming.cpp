@@ -475,7 +475,7 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 			if(modelId == -1)
 				modelId = CTxdStore::AddTxdSlot(direntry.name);
 			if(modelId < 0 || modelId >= TXDSTORESIZE){
-				debug("Invalid TXD slot %d for %s in %s\\n", modelId, direntry.name, imagename);
+				debug("Invalid TXD slot %d for %s in %s\n", modelId, direntry.name, imagename);
 				lastID = -1;
 				continue;
 			}
@@ -486,7 +486,7 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 			if(modelId == -1)
 				modelId = CColStore::AddColSlot(direntry.name);
 			if(modelId < 0 || modelId >= COLSTORESIZE){
-				debug("Invalid COL slot %d for %s in %s\\n", modelId, direntry.name, imagename);
+				debug("Invalid COL slot %d for %s in %s\n", modelId, direntry.name, imagename);
 				lastID = -1;
 				continue;
 			}
@@ -495,7 +495,7 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 		}else if(strncasecmp(dot+1, "IFP", 3) == 0){
 			modelId = CAnimManager::RegisterAnimBlock(direntry.name);
 			if(modelId < 0 || modelId >= NUMANIMBLOCKS){
-				debug("Invalid animation slot %d for %s in %s\\n", modelId, direntry.name, imagename);
+				debug("Invalid animation slot %d for %s in %s\n", modelId, direntry.name, imagename);
 				lastID = -1;
 				continue;
 			}
@@ -508,7 +508,7 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 
 		if(bAddToStreaming){
 			if(!CStreaming::IsValidStreamId(modelId)){
-				debug("Invalid streaming ID %d for %s in %s\\n", modelId, direntry.name, imagename);
+				debug("Invalid streaming ID %d for %s in %s\n", modelId, direntry.name, imagename);
 				lastID = -1;
 				continue;
 			}
@@ -818,11 +818,11 @@ CStreaming::RequestModel(int32 id, int32 flags)
 	CSimpleModelInfo *mi;
 
 	if(!IsValidStreamId(id)){
-		debug("Ignoring invalid streaming request %d\\n", id);
+		debug("Ignoring invalid streaming request %d\n", id);
 		return;
 	}
 	if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id) == nil){
-		debug("Ignoring request for unregistered model %d\\n", id);
+		debug("Ignoring request for unregistered model %d\n", id);
 		return;
 	}
 
@@ -1158,7 +1158,7 @@ CStreaming::RemoveModel(int32 id)
 	int i;
 
 	if(!IsValidStreamId(id)){
-		debug("Ignoring invalid streaming removal %d\\n", id);
+		debug("Ignoring invalid streaming removal %d\n", id);
 		return;
 	}
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_NOTLOADED)
@@ -1405,6 +1405,8 @@ CStreaming::RemoveBigBuildings(eLevelName level)
 		e = CPools::GetBuildingPool()->GetSlot(i);
 		if(e && e->bIsBIGBuilding && e->m_level == level){
 			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
+			if(mi == nil)
+				continue;
 			if(!e->bImBeingRendered){
 				e->DeleteRwObject();
 				if (mi->GetNumRefs() == 0)
