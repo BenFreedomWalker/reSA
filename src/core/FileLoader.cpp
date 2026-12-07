@@ -1455,30 +1455,35 @@ CFileLoader::ReloadObject(const char *line)
 	uint32 flags;
 	CSimpleModelInfo *mi;
 
-	if(sscanf(line, "%d %s %s %d", &id, model, txd, &numObjs) != 4)
+	if(sscanf(line, "%d %23s %23s %d", &id, model, txd, &numObjs) != 4)
 		return;
 
+	int fieldsRead;
 	switch(numObjs){
 	case 1:
-		sscanf(line, "%d %s %s %d %f %d",
+		fieldsRead = sscanf(line, "%d %23s %23s %d %f %u",
 			&id, model, txd, &numObjs, &dist[0], &flags);
+		if(fieldsRead != 6)
+			return;
 		break;
 	case 2:
-		sscanf(line, "%d %s %s %d %f %f %d",
+		fieldsRead = sscanf(line, "%d %23s %23s %d %f %f %u",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags);
+		if(fieldsRead != 7)
+			return;
 		break;
 	case 3:
-		sscanf(line, "%d %s %s %d %f %f %f %d",
+		fieldsRead = sscanf(line, "%d %23s %23s %d %f %f %f %u",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags);
+		if(fieldsRead != 8)
+			return;
 		break;
+	default:
+		return;
 	}
 
 	mi = (CSimpleModelInfo*) CModelInfo::GetModelInfo(id);
-	if (
-#ifdef FIX_BUGS
-		mi &&
-#endif
-	    mi->GetModelType() == MITYPE_SIMPLE && !strcmp(mi->GetModelName(), model) && mi->m_numAtomics == numObjs) {
+	if(mi && mi->GetModelType() == MITYPE_SIMPLE && !strcmp(mi->GetModelName(), model) && mi->m_numAtomics == numObjs) {
 		mi->SetLodDistances(dist);
 		SetModelInfoFlags(mi, flags);
 	} else {
