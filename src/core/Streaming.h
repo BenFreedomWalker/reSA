@@ -129,17 +129,17 @@ public:
 	static bool HasColLoaded(int32 id) { return id >= 0 && id < COLSTORESIZE && HasModelLoaded(id+STREAM_OFFSET_COL); }
 	static bool HasAnimLoaded(int32 id) { return id >= 0 && id < NUMANIMBLOCKS && HasModelLoaded(id+STREAM_OFFSET_ANIM); }
 	static bool CanRemoveModel(int32 id) { return IsValidStreamId(id) && (ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0; }
-	static bool CanRemoveTxd(int32 id) { return CanRemoveModel(id+STREAM_OFFSET_TXD); }
-	static bool CanRemoveCol(int32 id) { return CanRemoveModel(id+STREAM_OFFSET_COL); }
-	static bool CanRemoveAnim(int32 id) { return CanRemoveModel(id+STREAM_OFFSET_ANIM); }
+	static bool CanRemoveTxd(int32 id) { return id >= 0 && id < TXDSTORESIZE && CanRemoveModel(id+STREAM_OFFSET_TXD); }
+	static bool CanRemoveCol(int32 id) { return id >= 0 && id < COLSTORESIZE && CanRemoveModel(id+STREAM_OFFSET_COL); }
+	static bool CanRemoveAnim(int32 id) { return id >= 0 && id < NUMANIMBLOCKS && CanRemoveModel(id+STREAM_OFFSET_ANIM); }
 	static void RequestModel(int32 model, int32 flags);
 	static void ReRequestModel(int32 model) { if(IsValidStreamId(model)) RequestModel(model, ms_aInfoForModel[model].m_flags); }
-	static void RequestTxd(int32 txd, int32 flags) { RequestModel(txd + STREAM_OFFSET_TXD, flags); }
-	static void ReRequestTxd(int32 txd) { ReRequestModel(txd + STREAM_OFFSET_TXD); }
-	static void RequestCol(int32 col, int32 flags) { RequestModel(col + STREAM_OFFSET_COL, flags); }
-	static void ReRequestCol(int32 col) { ReRequestModel(col + STREAM_OFFSET_COL); }
-	static void RequestAnim(int32 col, int32 flags) { RequestModel(col + STREAM_OFFSET_ANIM, flags); }
-	static void ReRequestAnim(int32 col) { ReRequestModel(col + STREAM_OFFSET_ANIM); }
+	static void RequestTxd(int32 txd, int32 flags) { if(txd >= 0 && txd < TXDSTORESIZE) RequestModel(txd + STREAM_OFFSET_TXD, flags); }
+	static void ReRequestTxd(int32 txd) { if(txd >= 0 && txd < TXDSTORESIZE) ReRequestModel(txd + STREAM_OFFSET_TXD); }
+	static void RequestCol(int32 col, int32 flags) { if(col >= 0 && col < COLSTORESIZE) RequestModel(col + STREAM_OFFSET_COL, flags); }
+	static void ReRequestCol(int32 col) { if(col >= 0 && col < COLSTORESIZE) ReRequestModel(col + STREAM_OFFSET_COL); }
+	static void RequestAnim(int32 col, int32 flags) { if(col >= 0 && col < NUMANIMBLOCKS) RequestModel(col + STREAM_OFFSET_ANIM, flags); }
+	static void ReRequestAnim(int32 col) { if(col >= 0 && col < NUMANIMBLOCKS) ReRequestModel(col + STREAM_OFFSET_ANIM); }
 	static void RequestBigBuildings(eLevelName level);
 	static void RequestBigBuildings(eLevelName level, const CVector &pos);
 	static void InstanceBigBuildings(eLevelName level, const CVector &pos);
