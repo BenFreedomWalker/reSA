@@ -133,9 +133,11 @@ CRenderer::RenderOneRoad(CEntity *e)
 		return;
 #endif
 #ifndef MASTER
-	if(gbShowCollisionPolys || gbShowCollisionPolysReflections || gbShowCollisionPolysNoShadows)
-		CCollision::DrawColModel_Coloured(e->GetMatrix(), *CModelInfo::GetColModel(e->GetModelIndex()), e->GetModelIndex());
-	else
+	if(gbShowCollisionPolys || gbShowCollisionPolysReflections || gbShowCollisionPolysNoShadows){
+		CColModel *colModel = CModelInfo::GetColModel(e->GetModelIndex());
+		if(colModel)
+			CCollision::DrawColModel_Coloured(e->GetMatrix(), *colModel, e->GetModelIndex());
+	}else
 #endif
 	{
 		CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(e->GetModelIndex());
@@ -160,7 +162,9 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 #ifndef MASTER
 	if(gbShowCollisionPolys || gbShowCollisionPolysReflections || gbShowCollisionPolysNoShadows){
 		if(!e->IsVehicle()){
-			CCollision::DrawColModel_Coloured(e->GetMatrix(), *CModelInfo::GetColModel(e->GetModelIndex()), e->GetModelIndex());
+			CColModel *colModel = CModelInfo::GetColModel(e->GetModelIndex());
+			if(colModel)
+				CCollision::DrawColModel_Coloured(e->GetMatrix(), *colModel, e->GetModelIndex());
 			return;
 		}
 	}else
@@ -899,7 +903,8 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 		if(nonLOD->GetModelType() == MITYPE_TIME){
 			ti = (CTimeModelInfo*)nonLOD;
 			other = ti->GetOtherTimeModel();
-			if(other != -1 && CModelInfo::GetModelInfo(other)->GetRwObject())
+			CBaseModelInfo *otherModel = other != -1 ? CModelInfo::GetModelInfo(other) : nil;
+			if(otherModel && otherModel->GetRwObject())
 				return VIS_INVISIBLE;
 		}
 	}
