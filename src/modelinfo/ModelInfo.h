@@ -37,11 +37,14 @@ public:
 
 	static CBaseModelInfo *GetModelInfo(const char *name, int *id);
 	static CBaseModelInfo *GetModelInfo(int id){
+		if(id < 0 || id >= MODELINFOSIZE)
+			return nil;
 		return ms_modelInfoPtrs[id];
 	}
 	static CBaseModelInfo *GetModelInfo(const char *name, int minIndex, int maxIndex);
 	static CColModel *GetColModel(int id){
-		return ms_modelInfoPtrs[id]->GetColModel();
+		CBaseModelInfo *mi = GetModelInfo(id);
+		return mi ? mi->GetColModel() : nil;
 	}
 
 	static bool IsBoatModel(int32 id);
