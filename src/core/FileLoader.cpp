@@ -636,13 +636,17 @@ CFileLoader::LoadObjectTypes(const char *filename)
 		}else switch(section){
 		case OBJS:
 			id = LoadObject(line);
-			if(id > maxID) maxID = id;
-			if(id < minID) minID = id;
+			if(id >= 0){
+				if(id > maxID) maxID = id;
+				if(id < minID) minID = id;
+			}
 			break;
 		case TOBJ:
 			id = LoadTimeObject(line);
-			if(id > maxID) maxID = id;
-			if(id < minID) minID = id;
+			if(id >= 0){
+				if(id > maxID) maxID = id;
+				if(id < minID) minID = id;
+			}
 			break;
 		case WEAP:
 			LoadWeaponObject(line);
