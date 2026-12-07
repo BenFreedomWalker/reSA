@@ -152,9 +152,9 @@ public:
 	static void SetMissionDoesntRequireSpecialChar(int32 id);
 	static void DecrementRef(int32 id);
 	static void RemoveModel(int32 id);
-	static void RemoveTxd(int32 id) { RemoveModel(id + STREAM_OFFSET_TXD); }
-	static void RemoveCol(int32 id) { RemoveModel(id + STREAM_OFFSET_COL); }
-	static void RemoveAnim(int32 id) { RemoveModel(id + STREAM_OFFSET_ANIM); }
+	static void RemoveTxd(int32 id) { if(id >= 0 && id < TXDSTORESIZE) RemoveModel(id + STREAM_OFFSET_TXD); }
+	static void RemoveCol(int32 id) { if(id >= 0 && id < COLSTORESIZE) RemoveModel(id + STREAM_OFFSET_COL); }
+	static void RemoveAnim(int32 id) { if(id >= 0 && id < NUMANIMBLOCKS) RemoveModel(id + STREAM_OFFSET_ANIM); }
 	static void RemoveUnusedBuildings(eLevelName level);
 	static void RemoveBuildings(eLevelName level);
 	static void RemoveBuildingsNotInArea(int32 area);
