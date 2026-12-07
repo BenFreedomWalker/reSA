@@ -1039,13 +1039,23 @@ CFileLoader::Load2dEffect(const char *line)
 	C2dEffect *effect;
 	char *p;
 
-	sscanf(line, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &r, &g, &b, &a, &type);
+	if(sscanf(line, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &r, &g, &b, &a, &type) != 9)
+		return;
+
+	mi = CModelInfo::GetModelInfo(id);
+	if(mi == nil)
+		return;
+
+	CStore<C2dEffect, TWODFXSIZE> &effectStore = CModelInfo::Get2dEffectStore();
+	if(effectStore.allocPtr >= TWODFXSIZE){
+		debug("Cannot add 2d effect for model %d: effect store is full\n", id);
+		return;
+	}
 
 	CTxdStore::PushCurrentTxd();
 	CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
 
-	mi = CModelInfo::GetModelInfo(id);
-	effect = CModelInfo::Get2dEffectStore().Alloc();
+	effect = effectStore.Alloc();
 	mi->Add2dEffect(effect);
 	effect->pos = CVector(x, y, z);
 	effect->col = CRGBA(r, g, b, a);
