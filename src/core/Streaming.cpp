@@ -1231,6 +1231,8 @@ CStreaming::RemoveBuildings(eLevelName level)
 		e = CPools::GetTreadablePool()->GetSlot(i);
 		if(e && e->m_level == level){
 			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
+			if(mi == nil)
+				continue;
 			if(!e->bImBeingRendered){
 				e->DeleteRwObject();
 				if (mi->GetNumRefs() == 0)
@@ -1526,7 +1528,7 @@ CStreaming::IsTxdUsedByRequestedModels(int32 txdId)
 		   CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId)
 			return true;
 		streamId = ms_channel[1].streamIds[i];
-		if(streamId != -1 && streamId < STREAM_OFFSET_TXD &&
+		if(streamId != -1 && streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) &&
 		   CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId)
 			return true;
 	}
@@ -1554,7 +1556,7 @@ CStreaming::AreAnimsUsedByRequestedModels(int32 animId)
 		   CModelInfo::GetModelInfo(streamId)->GetAnimFileIndex() == animId)
 			return true;
 		streamId = ms_channel[1].streamIds[i];
-		if(streamId != -1 && streamId < STREAM_OFFSET_TXD &&
+		if(streamId != -1 && streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) &&
 		   CModelInfo::GetModelInfo(streamId)->GetAnimFileIndex() == animId)
 			return true;
 	}
@@ -1621,7 +1623,7 @@ found:
 		else{
 			RemoveModel(id);
 			CVehicleModelInfo* pVehicleInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(id);
-			if (pVehicleInfo->m_vehicleClass != -1)
+			if (pVehicleInfo && pVehicleInfo->m_vehicleClass != -1)
 				CCarCtrl::RemoveFromLoadedVehicleArray(id, pVehicleInfo->m_vehicleClass);
 		}
 	}
@@ -1630,7 +1632,7 @@ found:
 	if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
 		ms_lastVehicleDeleted = 0;
 	CVehicleModelInfo* pVehicleInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(modelId);
-	if (pVehicleInfo->m_vehicleClass != -1)
+	if (pVehicleInfo && pVehicleInfo->m_vehicleClass != -1)
 		CCarCtrl::AddToLoadedVehicleArray(modelId, pVehicleInfo->m_vehicleClass, pVehicleInfo->m_frequency);
 	return true;
 }
@@ -1669,8 +1671,11 @@ CStreaming::SetModelTxdIsDeletable(int32 id)
 void
 CStreaming::SetMissionDoesntRequireModel(int32 id)
 {
+	if(!IsValidStreamId(id))
+		return;
 	ms_aInfoForModel[id].m_flags &= ~STREAMFLAGS_SCRIPTOWNED;
-	if ((id >= STREAM_OFFSET_TXD || CModelInfo::GetModelInfo(id)->GetModelType() != MITYPE_VEHICLE) &&
+	CBaseModelInfo *modelInfo = id < STREAM_OFFSET_TXD ? CModelInfo::GetModelInfo(id) : nil;
+	if ((id >= STREAM_OFFSET_TXD || (modelInfo && modelInfo->GetModelType() != MITYPE_VEHICLE)) &&
 	   (ms_aInfoForModel[id].m_flags & STREAMFLAGS_DONT_REMOVE) == 0){
 		if(ms_aInfoForModel[id].m_loadState != STREAMSTATE_LOADED)
 			RemoveModel(id);
@@ -3151,7 +3156,8 @@ CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, size_t mem)
 		if(!e->bStreamingDontDelete && !e->bImBeingRendered &&
 		   e->m_rwObject && (!e->IsVisible() || e->bOffscreen) && IsValidStreamId(e->GetModelIndex()) && ms_aInfoForModel[e->GetModelIndex()].m_next){
 			e->DeleteRwObject();
-			if (CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() == 0) {
+			CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(e->GetModelIndex());
+			if (modelInfo && modelInfo->GetNumRefs() == 0) {
 				RemoveModel(e->GetModelIndex());
 				if(ms_memoryUsed < mem)
 					return true;
