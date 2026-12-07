@@ -1001,9 +1001,12 @@ CFileLoader::LoadPedPathNode(const char *line, int id, int node)
 	int type, next, cross, numLeft, numRight, speed, flags;
 	float x, y, z, width, spawnRate;
 
-	if(sscanf(line, "%d %d %d %f %f %f %f %d %d %d %d %f",
-			&type, &next, &cross, &x, &y, &z, &width, &numLeft, &numRight,
-			&speed, &flags, &spawnRate) != 12)
+	int fieldsRead = sscanf(line, "%d %d %d %f %f %f %f %d %d %d %d %f",
+		&type, &next, &cross, &x, &y, &z, &width, &numLeft, &numRight,
+		&speed, &flags, &spawnRate);
+	if(fieldsRead < 11)
+		return;
+	if(fieldsRead == 11)
 		spawnRate = 1.0f;
 
 	if(id == -1)
@@ -1020,9 +1023,12 @@ CFileLoader::LoadCarPathNode(const char *line, int id, int node, bool waterPath)
 	int type, next, cross, numLeft, numRight, speed, flags;
 	float x, y, z, width, spawnRate;
 
-	if(sscanf(line, "%d %d %d %f %f %f %f %d %d %d %d %f",
-			&type, &next, &cross, &x, &y, &z, &width, &numLeft, &numRight,
-			&speed, &flags, &spawnRate) != 12)
+	int fieldsRead = sscanf(line, "%d %d %d %f %f %f %f %d %d %d %d %f",
+		&type, &next, &cross, &x, &y, &z, &width, &numLeft, &numRight,
+		&speed, &flags, &spawnRate);
+	if(fieldsRead < 11)
+		return;
+	if(fieldsRead == 11)
 		spawnRate = 1.0f;
 
 	if(id == -1)
