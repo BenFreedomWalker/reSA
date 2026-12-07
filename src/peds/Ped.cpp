@@ -497,6 +497,9 @@ CPed::Initialise(void)
 void
 CPed::SetModelIndex(uint32 mi)
 {
+	CBaseModelInfo *baseModelInfo = CModelInfo::GetModelInfo(mi);
+	if(mi >= MODELINFOSIZE || baseModelInfo == nil || baseModelInfo->GetModelType() != MITYPE_PED)
+		return;
 	CEntity::SetModelIndex(mi);
 	RpAnimBlendClumpInit(GetClump());
 	RpAnimBlendClumpFillFrameArray(GetClump(), m_pFrames);
@@ -2290,7 +2293,11 @@ CPed::ProcessControl(void)
 				case ENTITY_TYPE_OBJECT:
 				{
 					CBaseModelInfo *collidingModel = CModelInfo::GetModelInfo(collidingEnt->GetModelIndex());
+					if(collidingModel == nil)
+						break;
 					CColModel *collidingCol = collidingModel->GetColModel();
+					if(collidingCol == nil)
+						break;
 					if (collidingEnt->IsObject() && ((CObject*)collidingEnt)->m_nSpecialCollisionResponseCases != COLLRESPONSE_FENCEPART
 						|| collidingCol->boundingBox.max.x < 3.0f
 						&& collidingCol->boundingBox.max.y < 3.0f) {
@@ -6117,9 +6124,13 @@ CPed::Seek(void)
 						distanceToCountItDone = 2.5f;
 					} else {
 						CVehicleModelInfo *vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(obstacle->GetModelIndex());
+						if(vehModel == nil || vehModel->GetColModel() == nil)
+							distanceToCountItDone = 2.5f;
+						else{
 						float yLength = vehModel->GetColModel()->boundingBox.max.y
 										- vehModel->GetColModel()->boundingBox.min.y;
 						distanceToCountItDone = yLength * 0.55f;
+						}
 					}
 				}
 			}
@@ -6619,7 +6630,8 @@ CPed::WanderPath(void)
 	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
 		m_nPathDir, &dirToSet);
 
-	if (((CPedModelInfo*)CModelInfo::GetModelInfo(m_modelIndex))->m_pedStatType == PEDSTAT_SKATER) {
+	CPedModelInfo *pedModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(m_modelIndex);
+	if(pedModelInfo && pedModelInfo->m_pedStatType == PEDSTAT_SKATER) {
 		if (m_pNextPathNode) {
 			CVector unpacked(m_pNextPathNode->GetPosition() / 8.f);
 			if (!CPopulation::IsSkateable(unpacked))
@@ -6653,7 +6665,7 @@ CPed::WanderPath(void)
 					m_pNextPathNode = nil;
 				}
 			}
-			if (((CPedModelInfo*)CModelInfo::GetModelInfo(m_modelIndex))->m_pedStatType == PEDSTAT_SKATER) {
+			if(pedModelInfo && pedModelInfo->m_pedStatType == PEDSTAT_SKATER) {
 				if (m_pNextPathNode) {
 					CVector unpacked(m_pNextPathNode->GetPosition() / 8.f);
 					if (!CPopulation::IsSkateable(unpacked))
@@ -9963,7 +9975,7 @@ CPed::SetRadioStation(void)
 {
 	CPedModelInfo* modelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
-	if (IsPlayer() || !m_pMyVehicle || m_pMyVehicle->pDriver != this)
+	if(modelInfo == nil || IsPlayer() || !m_pMyVehicle || m_pMyVehicle->pDriver != this)
 		return;
 
 	if (GetModelIndex() != MI_PGA && GetModelIndex() != MI_PGB) {
