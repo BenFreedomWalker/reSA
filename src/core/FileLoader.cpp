@@ -771,8 +771,8 @@ CFileLoader::LoadTimeObject(const char *line)
 	int damaged;
 	CTimeModelInfo *mi, *other;
 
-	if(sscanf(line, "%d %s %s %d", &id, model, txd, &numObjs) != 4)
-		return 0;	// game returns return value
+	if(sscanf(line, "%d %23s %23s %d", &id, model, txd, &numObjs) != 4)
+		return -1;
 
 	switch(numObjs){
 	case 1:
