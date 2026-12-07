@@ -303,6 +303,9 @@ CPathFind::StoreNodeInfoPed(int16 id, int16 node, int8 type, int8 next, int16 x,
 {
 	int i;
 
+	if(id < 0 || id >= PATHNODESIZE || node < 0 || node >= 12 || InfoForTilePeds == nil)
+		return;
+
 	i = id*12 + node;
 	InfoForTilePeds[i].type = type;
 	InfoForTilePeds[i].next = next;
@@ -330,6 +333,9 @@ CPathFind::StoreNodeInfoCar(int16 id, int16 node, int8 type, int8 next, int16 x,
 	bool disabled, bool betweenLevels, uint8 speedLimit, bool roadBlock, bool waterPath, uint8 spawnRate)
 {
 	int i;
+
+	if(id < 0 || id >= PATHNODESIZE || node < 0 || node >= 12 || InfoForTileCars == nil)
+		return;
 
 	i = id*12 + node;
 	InfoForTileCars[i].type = type;
@@ -359,7 +365,8 @@ CPathFind::StoreDetachedNodeInfoPed(int32 node, int8 type, int32 next, float x, 
 {
 	int i;
 
-	if(NumDetachedPedNodeGroups >= NUMDETACHED_PEDS)
+	if(node < 0 || node >= 12 || NumDetachedPedNodeGroups < 0 ||
+	   NumDetachedPedNodeGroups >= NUMDETACHED_PEDS || DetachedInfoForTilePeds == nil)
 		return;
 
 	i = NumDetachedPedNodeGroups*12 + node;
@@ -392,7 +399,8 @@ CPathFind::StoreDetachedNodeInfoCar(int32 node, int8 type, int32 next, float x, 
 {
 	int i;
 
-	if(NumDetachedCarNodeGroups >= NUMDETACHED_CARS)
+	if(node < 0 || node >= 12 || NumDetachedCarNodeGroups < 0 ||
+	   NumDetachedCarNodeGroups >= NUMDETACHED_CARS || DetachedInfoForTileCars == nil)
 		return;
 
 	i = NumDetachedCarNodeGroups*12 + node;
