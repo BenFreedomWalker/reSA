@@ -1010,6 +1010,8 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 {
 	CPtrNode *ptrNode;
 	CColModel *dummyCol = dummy->GetColModel();
+	if(dummyCol == nil)
+		return false;
 
 	float radius = dummyCol->boundingSphere.radius;
 	int minX = CWorld::GetSectorIndexX(dummy->GetPosition().x - radius);
@@ -1045,7 +1047,8 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 				if (veh->m_scanCode != CWorld::GetCurrentScanCode()) {
 					if (veh->GetIsTouching(colCentre, colRadius)) {
 						veh->m_scanCode = CWorld::GetCurrentScanCode();
-						if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
+						CColModel *vehicleCol = veh->GetColModel();
+						if(vehicleCol && CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *vehicleCol, aTempColPoints, nil, nil) > 0)
 							return false;
 					}
 				}
@@ -1056,7 +1059,8 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 				if (veh->m_scanCode != CWorld::GetCurrentScanCode()) {
 					if (veh->GetIsTouching(colCentre, colRadius)) {
 						veh->m_scanCode = CWorld::GetCurrentScanCode();
-						if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
+						CColModel *vehicleCol = veh->GetColModel();
+						if(vehicleCol && CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *vehicleCol, aTempColPoints, nil, nil) > 0)
 							return false;
 					}
 				}
@@ -1204,7 +1208,8 @@ CPopulation::AddDeadPedInFrontOfCar(const CVector& pos, CVehicle* pCulprit)
 	if (!found)
 		return nil;
 	z = Max(z, pos.z);
-	if (!CModelInfo::GetModelInfo(MI_MALE01)->GetRwObject())
+	CPedModelInfo *maleModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(MI_MALE01);
+	if(maleModelInfo == nil || !maleModelInfo->GetRwObject())
 		return nil;
 	CPed* pPed = CPopulation::AddPed(PEDTYPE_CIVMALE, MI_MALE01, pos);
 	pPed->SetDie();
@@ -1222,7 +1227,10 @@ CPopulation::AddDeadPedInFrontOfCar(const CVector& pos, CVehicle* pCulprit)
 		}
 	}
 	CColPoint colpts[MAX_COLLISION_POINTS];
-	if (CCollision::ProcessColModels(pCulprit->GetMatrix(), *pCulprit->GetColModel(), pPed->GetMatrix(), *pPed->GetColModel(), colpts, nil, nil)) {
+	CColModel *culpritCol = pCulprit->GetColModel();
+	CColModel *pedCol = pPed->GetColModel();
+	if(culpritCol == nil || pedCol == nil ||
+	   CCollision::ProcessColModels(pCulprit->GetMatrix(), *culpritCol, pPed->GetMatrix(), *pedCol, colpts, nil, nil)) {
 		RemovePed(pPed);
 		return nil;
 	}
