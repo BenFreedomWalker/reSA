@@ -96,6 +96,8 @@ CEntity::~CEntity(void)
 void
 CEntity::SetModelIndex(uint32 id)
 {
+	if(id >= MODELINFOSIZE || CModelInfo::GetModelInfo(id) == nil)
+		return;
 	m_modelIndex = id;
 	bHasPreRenderEffects = HasPreRenderEffects();
 	CreateRwObject();
@@ -104,6 +106,8 @@ CEntity::SetModelIndex(uint32 id)
 void
 CEntity::SetModelIndexNoCreate(uint32 id)
 {
+	if(id >= MODELINFOSIZE || CModelInfo::GetModelInfo(id) == nil)
+		return;
 	m_modelIndex = id;
 	bHasPreRenderEffects = HasPreRenderEffects();
 }
@@ -114,6 +118,8 @@ CEntity::CreateRwObject(void)
 	CBaseModelInfo *mi;
 
 	mi = CModelInfo::GetModelInfo(m_modelIndex);
+	if(mi == nil)
+		return;
 
 	PUSH_MEMID(MEMID_WORLD);
 	m_rwObject = mi->CreateInstance();
@@ -134,6 +140,8 @@ CEntity::CreateRwObject(void)
 void
 CEntity::AttachToRwObject(RwObject *obj)
 {
+	if(obj && CModelInfo::GetModelInfo(m_modelIndex) == nil)
+		return;
 	m_rwObject = obj;
 	if(m_rwObject){
 		if(RwObjectGetType(m_rwObject) == rpATOMIC)
@@ -141,15 +149,20 @@ CEntity::AttachToRwObject(RwObject *obj)
 		else if(RwObjectGetType(m_rwObject) == rpCLUMP)
 			GetMatrix().Attach(RwFrameGetMatrix(RpClumpGetFrame((RpClump *)m_rwObject)), false);
 
-		CModelInfo::GetModelInfo(m_modelIndex)->AddRef();
+		CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(m_modelIndex);
+		if(modelInfo)
+			modelInfo->AddRef();
 	}
 }
 
 void
 CEntity::DetachFromRwObject(void)
 {
-	if(m_rwObject)
-		CModelInfo::GetModelInfo(m_modelIndex)->RemoveRef();
+	if(m_rwObject){
+		CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(m_modelIndex);
+		if(modelInfo)
+			modelInfo->RemoveRef();
+	}
 	m_rwObject = nil;
 	GetMatrix().Detach();
 }
@@ -191,7 +204,9 @@ CEntity::DeleteRwObject(void)
 			RpClumpDestroy((RpClump*)m_rwObject);
 		}
 		m_rwObject = nil;
-		CModelInfo::GetModelInfo(m_modelIndex)->RemoveRef();
+		CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(m_modelIndex);
+		if(modelInfo)
+			modelInfo->RemoveRef();
 		if(IsBuilding())
 			gBuildings--;
 	}
@@ -309,7 +324,8 @@ CEntity::HasPreRenderEffects(void)
 void
 CEntity::PreRender(void)
 {
-	if (CModelInfo::GetModelInfo(GetModelIndex())->GetNum2dEffects() != 0)
+	CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(GetModelIndex());
+	if(modelInfo && modelInfo->GetNum2dEffects() != 0)
 		ProcessLightsForEntity();
 
 	if(!bHasPreRenderEffects)
@@ -628,6 +644,8 @@ CEntity::SetupBigBuilding(void)
 	CSimpleModelInfo *mi;
 
 	mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(m_modelIndex);
+	if(mi == nil)
+		return;
 	bIsBIGBuilding = true;
 	bStreamingDontDelete = true;
 	bUsesCollision = false;
@@ -734,7 +752,8 @@ CEntity::ModifyMatrixForBannerInWind(void)
 void
 CEntity::PreRenderForGlassWindow(void)
 {
-	if(((CSimpleModelInfo*)CModelInfo::GetModelInfo(m_modelIndex))->m_isArtistGlass)
+	CSimpleModelInfo *modelInfo = (CSimpleModelInfo*)CModelInfo::GetModelInfo(m_modelIndex);
+	if(modelInfo && modelInfo->m_isArtistGlass)
 		return;
 	CGlass::AskForObjectToBeRenderedInGlass(this);
 	bIsVisible = false;
