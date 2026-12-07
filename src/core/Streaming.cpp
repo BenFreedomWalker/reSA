@@ -631,7 +631,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 			// TODO(MIAMI)? complain if file is not pre-instanced. we hardly are interested in that
 		} else if (mi->GetModelType() == MITYPE_VEHICLE) {
 			// load vehicles in two parts
-			CModelInfo::GetModelInfo(streamId)->AddRef();
+			mi->AddRef();
 			success = CFileLoader::StartLoadClumpFile(stream, streamId);
 			if(success)
 				ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
@@ -1101,11 +1101,14 @@ CStreaming::RequestSpecialModel(int32 modelId, const char *modelName, int32 flag
 	if(mi == nil)
 		return;
 	if(strncasecmp("CSPlay", modelName, 6) == 0){
-		char *curname = CModelInfo::GetModelInfo(MI_PLAYER)->GetModelName();
-		for(int i = 0; CSnames[i][0]; i++){
-			if(strcasecmp(curname, IGnames[i]) == 0){
-				modelName = CSnames[i];
-				break;
+		CBaseModelInfo *playerInfo = CModelInfo::GetModelInfo(MI_PLAYER);
+		if(playerInfo){
+			char *curname = playerInfo->GetModelName();
+			for(int i = 0; CSnames[i][0]; i++){
+				if(strcasecmp(curname, IGnames[i]) == 0){
+					modelName = CSnames[i];
+					break;
+				}
 			}
 		}
 	}
@@ -1206,8 +1209,11 @@ CStreaming::RemoveModel(int32 id)
 		return;
 
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED){
-		if(id < STREAM_OFFSET_TXD)
-			CModelInfo::GetModelInfo(id)->DeleteRwObject();
+		if(id < STREAM_OFFSET_TXD){
+			CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(id);
+			if(modelInfo)
+				modelInfo->DeleteRwObject();
+		}
 		else if(id >= STREAM_OFFSET_TXD && id < STREAM_OFFSET_COL)
 			CTxdStore::RemoveTxd(id - STREAM_OFFSET_TXD);
 		else if(id >= STREAM_OFFSET_COL && id < STREAM_OFFSET_ANIM)
