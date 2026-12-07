@@ -1320,7 +1320,8 @@ CBike::PreRender(void)
 	CONTINUOUS_PARTICLE_EMITTER;
 	int i;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-	if(mi == nil)
+	CColModel *colModel = GetColModel();
+	if(mi == nil || colModel == nil)
 		return;
 
 	// Wheel particles
@@ -1331,7 +1332,7 @@ CBike::PreRender(void)
 		CVector groundPos = m_aWheelColPoints[BIKESUSP_R2].point;
 		if(m_aSuspensionSpringRatioPrev[BIKESUSP_R1] < 1.0f)
 			groundPos = (groundPos + m_aWheelColPoints[BIKESUSP_R1].point)/2.0f;
-		groundPos += Sin(m_fLeanLRAngle) * 0.8f*GetColModel()->boundingBox.min.z * GetRight();
+		groundPos += Sin(m_fLeanLRAngle) * 0.8f*colModel->boundingBox.min.z * GetRight();
 		CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
 			groundPos + CVector(0.0f, 0.0f, 0.25f), CVector(0.0f, 0.0f, 0.0f),
 			nil, smokeSize);
@@ -1772,6 +1773,8 @@ void
 CBike::Render(void)
 {
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil)
+		return;
 
 	m_nSetPieceExtendedRangeTime = CTimer::GetTimeInMilliseconds() + 3000;
 	mi->SetVehicleColour(m_currentColour1, m_currentColour2);
@@ -1788,6 +1791,9 @@ CBike::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 		bVehicleColProcessed = true;
 
 	colModel = GetColModel();
+	CColModel *entityColModel = ent->GetColModel();
+	if(colModel == nil || entityColModel == nil)
+		return 0;
 
 	int numWheelCollisions = 0;
 	float prevRatios[4] = { 0.0f, 0.0f, 0.0f, 0.0f};
@@ -1799,7 +1805,7 @@ CBike::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 		colModel->numLines = 0;
 
 	int numCollisions = CCollision::ProcessColModels(GetMatrix(), *colModel,
-		ent->GetMatrix(), *ent->GetColModel(),
+		ent->GetMatrix(), *entityColModel,
 		colpoints,
 		m_aWheelColPoints, m_aSuspensionSpringRatio);
 
@@ -2592,6 +2598,8 @@ CBike::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	CEntity *ent;
 	colpoint.point = CVector(0.0f, 0.0f, 0.0f);
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+	if(mi == nil)
+		return false;
 
 	CVector seatPos = mi->GetFrontSeatPosn();
 	if(component == CAR_DOOR_RR || component == CAR_DOOR_LR)
@@ -2999,7 +3007,10 @@ CBike::CalculateLeanMatrix(void)
 	m_leanMatrix = GetMatrix();
 	m_leanMatrix = m_leanMatrix * mat;
 	// place wheel back on ground
-	m_leanMatrix.GetPosition() += GetUp()*(1.0f-Cos(m_fLeanLRAngle))*GetColModel()->boundingBox.min.z;
+	CColModel *colModel = GetColModel();
+	if(colModel == nil)
+		return;
+	m_leanMatrix.GetPosition() += GetUp()*(1.0f-Cos(m_fLeanLRAngle))*colModel->boundingBox.min.z;
 	bLeanMatrixClean = true;
 }
 
