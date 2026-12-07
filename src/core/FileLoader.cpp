@@ -705,7 +705,7 @@ CFileLoader::LoadObjectTypes(const char *filename)
 		case PATH:
 			if(pathIndex == -1){
 				id = LoadPathHeader(line, pathType);
-				pathIndex = 0;
+				pathIndex = pathType == -1 ? -1 : 0;
 			}else{
 				if(pathType == 0)
 					LoadPedPathNode(line, id, pathIndex);
@@ -1067,7 +1067,8 @@ CFileLoader::LoadPathHeader(const char *line, int &type)
 	char modelname[32];
 
 	if(sscanf(line, "%d %d %31s", &type, &id, modelname) != 3 ||
-	   type < 0 || type > 2){
+	   type < 0 || type > 2 ||
+	   (id != -1 && (id < 0 || id >= PATHNODESIZE))){
 		type = -1;
 		return -1;
 	}
