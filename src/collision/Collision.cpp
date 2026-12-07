@@ -101,7 +101,10 @@ GetCollisionInSectorList(CPtrList &list)
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		level = CModelInfo::GetColModel(e->GetModelIndex())->level;
+		CColModel *colModel = CModelInfo::GetColModel(e->GetModelIndex());
+		if (colModel == nil)
+			continue;
+		level = colModel->level;
 		if(level != LEVEL_GENERIC)
 			return (eLevelName)level;
 	}
