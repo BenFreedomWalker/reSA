@@ -249,8 +249,11 @@ CEntity::GetBoundCentre(CVuVector &out)
 	CColModel *col = CModelInfo::GetColModel(m_modelIndex);
 	if(col)
 		TransformPoint(out, GetMatrix(), col->boundingSphere.center);
-	else
-		out = GetPosition();
+	else{
+		out.x = GetPosition().x;
+		out.y = GetPosition().y;
+		out.z = GetPosition().z;
+	}
 }
 #else
 void
