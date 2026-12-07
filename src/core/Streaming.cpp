@@ -1926,7 +1926,7 @@ CStreaming::StreamZoneModels(const CVector &pos)
 		timeBeforeNextLoad--;
 	else{
 		// Switch a ped
-		int oldMI;
+		int oldMI = -1;
 		// Find a ped to unload
 		for(i = 0; i < NUMMODELSPERPEDGROUP; i++)
 			if(ms_bIsPedFromPedGroupLoaded[i]){
@@ -1946,6 +1946,8 @@ CStreaming::StreamZoneModels(const CVector &pos)
 			CBaseModelInfo *newModelInfo = newMI != -1 ? CModelInfo::GetModelInfo(newMI) : nil;
 			if(newModelInfo == nil){
 				debug("Skipping invalid pedestrian model %d in group %d\n", newMI, ms_currentPedGrp);
+				if(ms_numPedsLoaded == MAXZONEPEDSLOADED)
+					ms_bIsPedFromPedGroupLoaded[i] = true;
 				return;
 			}
 			ms_bIsPedFromPedGroupLoaded[j] = true;
