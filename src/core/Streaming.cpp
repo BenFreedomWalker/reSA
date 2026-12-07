@@ -492,6 +492,11 @@ CStreaming::LoadCdDirectory(const char *imagename, int n)
 		}
 
 		if(bAddToStreaming){
+			if(!CStreaming::IsValidStreamId(modelId)){
+				debug("Invalid streaming ID %d for %s in %s\\n", modelId, direntry.name, imagename);
+				lastID = -1;
+				continue;
+			}
 			if(ms_aInfoForModel[modelId].GetCdSize()){
 				debug("%s.%s appears more than once in %s\n", direntry.name, dot+1, imagename);
 				lastID = -1;
@@ -787,6 +792,15 @@ void
 CStreaming::RequestModel(int32 id, int32 flags)
 {
 	CSimpleModelInfo *mi;
+
+	if(!IsValidStreamId(id)){
+		debug("Ignoring invalid streaming request %d\\n", id);
+		return;
+	}
+	if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id) == nil){
+		debug("Ignoring request for unregistered model %d\\n", id);
+		return;
+	}
 
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_INQUEUE){
 		// updgrade to priority
@@ -1101,6 +1115,8 @@ CStreaming::SetMissionDoesntRequireSpecialChar(int32 id)
 void
 CStreaming::DecrementRef(int32 id)
 {
+	if(!IsValidStreamId(id))
+		return;
 	ms_numModelsRequested--;
 	if(ms_aInfoForModel[id].IsPriority()){
 		ms_aInfoForModel[id].m_flags &= ~STREAMFLAGS_PRIORITY;
@@ -1113,6 +1129,10 @@ CStreaming::RemoveModel(int32 id)
 {
 	int i;
 
+	if(!IsValidStreamId(id)){
+		debug("Ignoring invalid streaming removal %d\\n", id);
+		return;
+	}
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_NOTLOADED)
 		return;
 
@@ -2019,6 +2039,8 @@ CStreaming::GetCdImageOffset(int32 lastPosn)
 inline bool
 ModelNotLoaded(int32 modelId)
 {
+	if(!CStreaming::IsValidStreamId(modelId))
+		return true;
 	CStreamingInfo *si = &CStreaming::ms_aInfoForModel[modelId];
 	return si->m_loadState != STREAMSTATE_LOADED && si->m_loadState != STREAMSTATE_READING;
 }
