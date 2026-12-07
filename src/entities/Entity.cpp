@@ -218,6 +218,8 @@ CEntity::GetBoundRect(void)
 	CRect rect;
 	CVector v;
 	CColModel *col = CModelInfo::GetColModel(m_modelIndex);
+	if(col == nil)
+		return rect;
 
 	rect.ContainPoint(GetMatrix() * col->boundingBox.min);
 	rect.ContainPoint(GetMatrix() * col->boundingBox.max);
@@ -236,27 +238,34 @@ CEntity::GetBoundRect(void)
 CVector
 CEntity::GetBoundCentre(void)
 {
-	return GetMatrix() * CModelInfo::GetColModel(m_modelIndex)->boundingSphere.center;
+	CColModel *col = CModelInfo::GetColModel(m_modelIndex);
+	return col ? GetMatrix() * col->boundingSphere.center : GetPosition();
 }
 
 #ifdef GTA_PS2
 void
 CEntity::GetBoundCentre(CVuVector &out)
 {
-	TransformPoint(out, GetMatrix(), CModelInfo::GetColModel(m_modelIndex)->boundingSphere.center);
+	CColModel *col = CModelInfo::GetColModel(m_modelIndex);
+	if(col)
+		TransformPoint(out, GetMatrix(), col->boundingSphere.center);
+	else
+		out = GetPosition();
 }
 #else
 void
 CEntity::GetBoundCentre(CVector &out)
 {
-	out = GetMatrix() * CModelInfo::GetColModel(m_modelIndex)->boundingSphere.center;
+	CColModel *col = CModelInfo::GetColModel(m_modelIndex);
+	out = col ? GetMatrix() * col->boundingSphere.center : GetPosition();
 }
 #endif
 
 float
 CEntity::GetBoundRadius(void)
 {
-	return CModelInfo::GetColModel(m_modelIndex)->boundingSphere.radius;
+	CColModel *col = CModelInfo::GetColModel(m_modelIndex);
+	return col ? col->boundingSphere.radius : 0.0f;
 }
 
 void
@@ -481,6 +490,8 @@ CEntity::GetIsOnScreenComplex(void)
 
 	CRect rect = GetBoundRect();
 	CColModel *colmodel = CModelInfo::GetColModel(m_modelIndex);
+	if(colmodel == nil)
+		return false;
 	float z = GetPosition().z;
 	float minz = z + colmodel->boundingBox.min.z;
 	float maxz = z + colmodel->boundingBox.max.z;
@@ -635,7 +646,8 @@ CEntity::Remove(void)
 float
 CEntity::GetDistanceFromCentreOfMassToBaseOfModel(void)
 {
-	return -CModelInfo::GetColModel(m_modelIndex)->boundingBox.min.z;
+	CColModel *col = CModelInfo::GetColModel(m_modelIndex);
+	return col ? -col->boundingBox.min.z : 0.0f;
 }
 
 void
