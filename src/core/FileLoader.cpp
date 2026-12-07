@@ -716,29 +716,34 @@ CFileLoader::LoadObject(const char *line)
 	int damaged;
 	CSimpleModelInfo *mi;
 
-	if(sscanf(line, "%d %s %s %d", &id, model, txd, &numObjs) != 4)
-		return 0;	// game returns return value
+	if(sscanf(line, "%d %23s %23s %d", &id, model, txd, &numObjs) != 4)
+		return -1;
 
 	switch(numObjs){
 	case 1:
-		sscanf(line, "%d %s %s %d %f %d",
-			&id, model, txd, &numObjs, &dist[0], &flags);
+		if(sscanf(line, "%d %23s %23s %d %f %u",
+			&id, model, txd, &numObjs, &dist[0], &flags) != 6)
+			return -1;
 		damaged = 0;
 		break;
 	case 2:
-		sscanf(line, "%d %s %s %d %f %f %d",
-			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags);
+		if(sscanf(line, "%d %23s %23s %d %f %f %u",
+			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags) != 7)
+			return -1;
 		damaged = dist[0] < dist[1] ?	// Are distances increasing?
 			0 :	// Yes, no damage model
 			1;	// No, 1 is damaged
 		break;
 	case 3:
-		sscanf(line, "%d %s %s %d %f %f %f %d",
-			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags);
+		if(sscanf(line, "%d %23s %23s %d %f %f %f %u",
+			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags) != 8)
+			return -1;
 		damaged = dist[0] < dist[1] ?	// Are distances increasing?
 				(dist[1] < dist[2] ? 0 : 2) :	// Yes, only 2 can still be a damage model
 			1;	// No, 1 and 2 are damaged
 		break;
+	default:
+		return -1;
 	}
 
 	mi = CModelInfo::AddSimpleModel(id);
@@ -771,24 +776,29 @@ CFileLoader::LoadTimeObject(const char *line)
 
 	switch(numObjs){
 	case 1:
-		sscanf(line, "%d %s %s %d %f %d %d %d",
-			&id, model, txd, &numObjs, &dist[0], &flags, &timeOn, &timeOff);
+		if(sscanf(line, "%d %23s %23s %d %f %u %d %d",
+			&id, model, txd, &numObjs, &dist[0], &flags, &timeOn, &timeOff) != 8)
+			return -1;
 		damaged = 0;
 		break;
 	case 2:
-		sscanf(line, "%d %s %s %d %f %f %d %d %d",
-			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags, &timeOn, &timeOff);
+		if(sscanf(line, "%d %23s %23s %d %f %f %u %d %d",
+			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags, &timeOn, &timeOff) != 9)
+			return -1;
 		damaged = dist[0] < dist[1] ?	// Are distances increasing?
 			0 :	// Yes, no damage model
 			1;	// No, 1 is damaged
 		break;
 	case 3:
-		sscanf(line, "%d %s %s %d %f %f %f %d %d %d",
-			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags, &timeOn, &timeOff);
+		if(sscanf(line, "%d %23s %23s %d %f %f %f %u %d %d",
+			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags, &timeOn, &timeOff) != 10)
+			return -1;
 		damaged = dist[0] < dist[1] ?	// Are distances increasing?
 				(dist[1] < dist[2] ? 0 : 2) :	// Yes, only 2 can still be a damage model
 			1;	// No, 1 and 2 are damaged
 		break;
+	default:
+		return -1;
 	}
 
 	mi = CModelInfo::AddTimeModel(id);
@@ -817,7 +827,8 @@ CFileLoader::LoadWeaponObject(const char *line)
 	float dist;
 	CWeaponModelInfo *mi;
 
-	sscanf(line, "%d %s %s %s %d %f", &id, model, txd, animFile, &numObjs, &dist);
+	if(sscanf(line, "%d %23s %23s %15s %d %f", &id, model, txd, animFile, &numObjs, &dist) != 6)
+		return -1;
 
 	mi = CModelInfo::AddWeaponModel(id);
 	if(mi == nil)
@@ -861,10 +872,11 @@ CFileLoader::LoadVehicleObject(const char *line)
 	CVehicleModelInfo *mi;
 	char *p;
 
-	sscanf(line, "%d %s %s %s %s %s %s %s %d %d %x %d %f",
+	if(sscanf(line, "%d %23s %23s %7s %15s %31s %15s %11s %u %d %x %d %f",
 		&id, model, txd,
 		type, handlingId, gamename, animFile, vehclass,
-		&frequency, &level, &comprules, &misc, &wheelScale);
+		&frequency, &level, &comprules, &misc, &wheelScale) != 13)
+		return;
 
 	mi = CModelInfo::AddVehicleModel(id);
 	if(mi == nil)
@@ -942,10 +954,11 @@ CFileLoader::LoadPedObject(const char *line)
 	int animGroupId;
 	int radio1, radio2;
 
-	sscanf(line, "%d %s %s %s %s %s %x %s %d %d",
+	if(sscanf(line, "%d %23s %23s %23s %23s %23s %x %15s %d %d",
 	          &id, model, txd,
 	          pedType, pedStats, animGroup, &carsCanDrive,
-		  animFile, &radio1, &radio2);
+		  animFile, &radio1, &radio2) != 10)
+		return;
 
 	mi = CModelInfo::AddPedModel(id);
 	if(mi == nil)
