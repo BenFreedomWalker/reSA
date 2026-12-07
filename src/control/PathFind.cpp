@@ -295,6 +295,11 @@ CPathFind::AllocatePathFindInfoMem(int16 numPathGroups)
 void
 CPathFind::RegisterMapObject(CTreadable *mapObject)
 {
+	if(mapObject == nil || m_numMapObjects < 0 || m_numMapObjects >= NUM_MAPOBJECTS){
+		debug("Cannot register path map object: map object storage is full or invalid\\n");
+		return;
+	}
+
 	m_mapObjects[m_numMapObjects++] = mapObject;
 }
 
