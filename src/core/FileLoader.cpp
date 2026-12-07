@@ -1037,9 +1037,12 @@ CFileLoader::Load2dEffect(const char *line)
 	float x, y, z;
 	char corona[32], shadow[32];
 	int shadowIntens, lightType, roadReflection, flare, flags, probability;
+	float lightDist, lightRange, lightSize, lightShadowSize;
+	CVector direction, queueDir, useDir;
+	float particleScale;
 	CBaseModelInfo *mi;
 	C2dEffect *effect;
-	char *p;
+	CStore<C2dEffect, TWODFXSIZE> &effectStore = CModelInfo::Get2dEffectStore();
 
 	if(sscanf(line, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &r, &g, &b, &a, &type) != 9)
 		return;
@@ -1048,9 +1051,69 @@ CFileLoader::Load2dEffect(const char *line)
 	if(mi == nil)
 		return;
 
-	CStore<C2dEffect, TWODFXSIZE> &effectStore = CModelInfo::Get2dEffectStore();
+	// Parse and validate the complete subtype before consuming an effect slot.
+	switch(type){
+	case EFFECT_LIGHT: {
+		const char *firstQuote = strchr(line, '"');
+		const char *firstEnd;
+		const char *secondQuote;
+		const char *secondEnd;
+		const char *tail;
+		size_t coronaLength, shadowLength;
+
+		if(firstQuote == nil)
+			return;
+		firstEnd = strchr(firstQuote + 1, '"');
+		if(firstEnd == nil)
+			return;
+		secondQuote = strchr(firstEnd + 1, '"');
+		if(secondQuote == nil)
+			return;
+		secondEnd = strchr(secondQuote + 1, '"');
+		if(secondEnd == nil)
+			return;
+
+		coronaLength = firstEnd - firstQuote - 1;
+		shadowLength = secondEnd - secondQuote - 1;
+		if(coronaLength >= sizeof(corona) || shadowLength >= sizeof(shadow))
+			return;
+		memcpy(corona, firstQuote + 1, coronaLength);
+		corona[coronaLength] = '\\0';
+		memcpy(shadow, secondQuote + 1, shadowLength);
+		shadow[shadowLength] = '\\0';
+
+		tail = secondEnd + 1;
+		if(sscanf(tail, "%f %f %f %f %d %d %d %d %d",
+			&lightDist, &lightRange, &lightSize, &lightShadowSize,
+			&shadowIntens, &lightType, &roadReflection, &flare, &flags) != 9)
+			return;
+		break;
+	}
+	case EFFECT_PARTICLE:
+		if(sscanf(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %f",
+			&id, &x, &y, &z, &r, &g, &b, &a, &type,
+			&ptype, &direction.x, &direction.y, &direction.z, &particleScale) != 14)
+			return;
+		break;
+	case EFFECT_ATTRACTOR:
+		if(sscanf(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %d",
+			&id, &x, &y, &z, &r, &g, &b, &a, &type,
+			&flags, &direction.x, &direction.y, &direction.z, &probability) != 14)
+			return;
+		break;
+	case EFFECT_PED_ATTRACTOR:
+		if(sscanf(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %f %f %f",
+			&id, &x, &y, &z, &r, &g, &b, &a, &type,
+			&ptype, &queueDir.x, &queueDir.y, &queueDir.z,
+			&useDir.x, &useDir.y, &useDir.z) != 16)
+			return;
+		break;
+	default:
+		return;
+	}
+
 	if(effectStore.allocPtr >= TWODFXSIZE){
-		debug("Cannot add 2d effect for model %d: effect store is full\n", id);
+		debug("Cannot add 2d effect for model %d: effect store is full\\n", id);
 		return;
 	}
 
@@ -1063,74 +1126,40 @@ CFileLoader::Load2dEffect(const char *line)
 	effect->col = CRGBA(r, g, b, a);
 	effect->type = type;
 
-	switch(effect->type){
+	switch(type){
 	case EFFECT_LIGHT:
-		while(*line++ != '"');
-		p = corona;
-		while(*line != '"') *p++ = *line++;
-		*p = '\0';
-		line++;
-
-		while(*line++ != '"');
-		p = shadow;
-		while(*line != '"') *p++ = *line++;
-		*p = '\0';
-		line++;
-
-		sscanf(line, "%f %f %f %f %d %d %d %d %d",
-			&effect->light.dist,
-			&effect->light.range,
-			&effect->light.size,
-			&effect->light.shadowSize,
-			&shadowIntens, &lightType, &roadReflection, &flare, &flags);
+		effect->light.dist = lightDist;
+		effect->light.range = lightRange;
+		effect->light.size = lightSize;
+		effect->light.shadowSize = lightShadowSize;
 		effect->light.corona = RwTextureRead(corona, nil);
 		effect->light.shadow = RwTextureRead(shadow, nil);
 		effect->light.shadowIntensity = shadowIntens;
 		effect->light.lightType = lightType;
 		effect->light.roadReflection = roadReflection;
 		effect->light.flareType = flare;
-
 		if(flags & LIGHTFLAG_FOG_ALWAYS)
 			flags &= ~LIGHTFLAG_FOG_NORMAL;
 		effect->light.flags = flags;
 		break;
-
 	case EFFECT_PARTICLE:
-		sscanf(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %f",
-			&id, &x, &y, &z, &r, &g, &b, &a, &type,
-			&effect->particle.particleType,
-			&effect->particle.dir.x,
-			&effect->particle.dir.y,
-			&effect->particle.dir.z,
-			&effect->particle.scale);
+		effect->particle.particleType = ptype;
+		effect->particle.dir = direction;
+		effect->particle.scale = particleScale;
 		break;
-
 	case EFFECT_ATTRACTOR:
-		sscanf(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %d",
-			&id, &x, &y, &z, &r, &g, &b, &a, &type,
-			&flags,
-			&effect->attractor.dir.x,
-			&effect->attractor.dir.y,
-			&effect->attractor.dir.z,
-			&probability);
 		effect->attractor.type = flags;
 #ifdef FIX_BUGS
 		effect->attractor.probability = Clamp(probability, 0, 255);
 #else
 		effect->attractor.probability = probability;
 #endif
+		effect->attractor.dir = direction;
 		break;
 	case EFFECT_PED_ATTRACTOR:
-		sscanf(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %f %f %f",
-			&id, &x, &y, &z, &r, &g, &b, &a, &type,
-			&ptype,
-			&effect->pedattr.queueDir.x,
-			&effect->pedattr.queueDir.y,
-			&effect->pedattr.queueDir.z,
-			&effect->pedattr.useDir.x,
-			&effect->pedattr.useDir.y,
-			&effect->pedattr.useDir.z);
 		effect->pedattr.type = ptype;
+		effect->pedattr.queueDir = queueDir;
+		effect->pedattr.useDir = useDir;
 		break;
 	}
 
