@@ -549,7 +549,10 @@ GetObjectName(int streamId)
 		sprintf(objname, "%s.col", CColStore::GetColName(streamId-STREAM_OFFSET_COL));
 	else{
 		assert(streamId < NUMSTREAMINFO);
-		sprintf(objname, "%s.ifp", CAnimManager::GetAnimationBlock(streamId-STREAM_OFFSET_ANIM)->name);
+		if(CAnimManager::GetAnimationBlock(streamId-STREAM_OFFSET_ANIM))
+			sprintf(objname, "%s.ifp", CAnimManager::GetAnimationBlock(streamId-STREAM_OFFSET_ANIM)->name);
+		else
+			sprintf(objname, "unregistered animation %d", streamId-STREAM_OFFSET_ANIM);
 	}
 	return objname;
 }
@@ -566,6 +569,15 @@ RegisterAtomicMemPtrsCB(RpAtomic *atomic, void *data)
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
+	if(!IsValidStreamId(streamId)){
+		debug("Ignoring invalid streaming conversion %d\\n", streamId);
+		return false;
+	}
+	if(streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) == nil){
+		debug("Ignoring conversion for unregistered model %d\\n", streamId);
+		RemoveModel(streamId);
+		return false;
+	}
 	RwMemory mem;
 	RwStream *stream;
 	int cdsize;
@@ -583,6 +595,11 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	if(streamId < STREAM_OFFSET_TXD){
 		// Model
 		mi = CModelInfo::GetModelInfo(streamId);
+		if(mi == nil){
+			RwStreamClose(stream, &mem);
+			RemoveModel(streamId);
+			return false;
+		}
 
 		// Txd and anim have to be loaded
 		int animId = mi->GetAnimFileIndex();
@@ -681,7 +698,11 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 			return false;
 		}
 	}else if(streamId >= STREAM_OFFSET_ANIM){
-		assert(streamId < NUMSTREAMINFO);
+		if(CAnimManager::GetAnimationBlock(streamId - STREAM_OFFSET_ANIM) == nil){
+			RwStreamClose(stream, &mem);
+			RemoveModel(streamId);
+			return false;
+		}
 		if((ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_KEEP_IN_MEMORY) == 0 &&
 		   !AreAnimsUsedByRequestedModels(streamId - STREAM_OFFSET_ANIM)){
 			RemoveModel(streamId);
@@ -740,6 +761,10 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 bool
 CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 {
+	if(!IsValidStreamId(streamId)){
+		debug("Ignoring invalid large-file completion %d\\n", streamId);
+		return false;
+	}
 	RwMemory mem;
 	RwStream *stream;
 	uint32 startTime, endTime, timeDiff;
@@ -749,8 +774,20 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 	startTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 
 	if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED){
-		if(streamId < STREAM_OFFSET_TXD)
-			CModelInfo::GetModelInfo(streamId)->RemoveRef();
+		if(streamId < STREAM_OFFSET_TXD){
+			CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(streamId);
+			if(modelInfo)
+				modelInfo->RemoveRef();
+		}
+		return false;
+	}
+	if(streamId < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(streamId) == nil){
+		RemoveModel(streamId);
+		return false;
+	}
+	if(streamId >= STREAM_OFFSET_COL){
+		debug("Ignoring unsupported large streaming object %d\\n", streamId);
+		RemoveModel(streamId);
 		return false;
 	}
 
@@ -3333,9 +3370,11 @@ CStreaming::PrintStreamingBufferState()
 					if (modelIndex >= STREAM_OFFSET_TXD)
 						sprintf(str, "txd %s, refs %d, size %dK, flags 0x%x", CTxdStore::GetTxdName(modelIndex - STREAM_OFFSET_TXD),
 						        CTxdStore::GetNumRefs(modelIndex - STREAM_OFFSET_TXD), 2 * size, streamingInfo->m_flags);
-					else
+					else if(modelInfo)
 						sprintf(str, "model %d,%s, refs%d, size%dK, flags%x", modelIndex, modelInfo->GetModelName(), modelInfo->GetNumRefs(), 2 * size,
 						        streamingInfo->m_flags);
+					else
+						sprintf(str, "model %d,unregistered, size%dK, flags%x", modelIndex, 2 * size, streamingInfo->m_flags);
 					AsciiToUnicode(str, wstr);
 					CFont::PrintString(24.0f, y, wstr);
 					y += 12;
