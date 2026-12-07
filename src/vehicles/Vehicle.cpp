@@ -253,7 +253,10 @@ bool
 CVehicle::IsClearToDriveAway(void)
 {
 	CColPoint point;
-	float length = GetColModel()->boundingBox.GetSize().y;
+	CColModel *colModel = GetColModel();
+	if(colModel == nil)
+		return false;
+	float length = colModel->boundingBox.GetSize().y;
 	CEntity *ent = nil;
 	CVector front = GetForward() * (length*0.5f + 3.0f);
 	return !CWorld::ProcessLineOfSight(GetPosition() + front, GetPosition(),
@@ -264,7 +267,8 @@ CVehicle::IsClearToDriveAway(void)
 float
 CVehicle::GetHeightAboveRoad(void)
 {
-	return -1.0f * GetColModel()->boundingBox.min.z;
+	CColModel *colModel = GetColModel();
+	return colModel ? -1.0f * colModel->boundingBox.min.z : 0.0f;
 }
 
 void
