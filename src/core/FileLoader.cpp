@@ -788,6 +788,9 @@ CFileLoader::LoadObject(const char *line)
 		return -1;
 	}
 
+	if(id < 0 || id >= MODELINFOSIZE)
+		return -1;
+
 	mi = CModelInfo::AddSimpleModel(id);
 	if(mi == nil)
 		return -1;
@@ -843,6 +846,9 @@ CFileLoader::LoadTimeObject(const char *line)
 		return -1;
 	}
 
+	if(id < 0 || id >= MODELINFOSIZE)
+		return -1;
+
 	mi = CModelInfo::AddTimeModel(id);
 	if(mi == nil)
 		return -1;
@@ -872,6 +878,9 @@ CFileLoader::LoadWeaponObject(const char *line)
 	if(sscanf(line, "%d %23s %23s %15s %d %f", &id, model, txd, animFile, &numObjs, &dist) != 6)
 		return -1;
 
+	if(id < 0 || id >= MODELINFOSIZE)
+		return -1;
+
 	mi = CModelInfo::AddWeaponModel(id);
 	if(mi == nil)
 		return -1;
@@ -893,6 +902,8 @@ CFileLoader::LoadClumpObject(const char *line)
 	CClumpModelInfo *mi;
 
 	if(sscanf(line, "%d %23s %23s", &id, model, txd) == 3){
+		if(id < 0 || id >= MODELINFOSIZE)
+			return;
 		mi = CModelInfo::AddClumpModel(id);
 		if(mi == nil)
 			return;
@@ -918,6 +929,8 @@ CFileLoader::LoadVehicleObject(const char *line)
 		&id, model, txd,
 		type, handlingId, gamename, animFile, vehclass,
 		&frequency, &level, &comprules, &misc, &wheelScale) != 13)
+		return;
+	if(id < 0 || id >= MODELINFOSIZE)
 		return;
 
 	mi = CModelInfo::AddVehicleModel(id);
@@ -1000,6 +1013,8 @@ CFileLoader::LoadPedObject(const char *line)
 	          &id, model, txd,
 	          pedType, pedStats, animGroup, &carsCanDrive,
 		  animFile, &radio1, &radio2) != 10)
+		return;
+	if(id < 0 || id >= MODELINFOSIZE)
 		return;
 
 	for(animGroupId = 0; animGroupId < NUM_ANIM_ASSOC_GROUPS; animGroupId++)
